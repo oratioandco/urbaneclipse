@@ -35,7 +35,7 @@ for (const el of document.querySelectorAll('[data-body]')) {
   el.innerHTML = el.dataset.body === 'moon' ? moonSvg({ fraction: 1, altitudeDeg: 6, sunAltitudeDeg: -8, size: 14, glow: false }) : sunSvg({ altitudeDeg: 3, size: 14, glow: false });
 }
 
-export const layers = { tower: true, landmarks: true, streets: true, trees: true, clouds: true, names: true, sun: true, moon: true, weather: true };
+export const layers = { tower: true, landmarks: true, streets: true, towerStreets: false, trees: true, clouds: true, names: true, sun: true, moon: true, weather: true };
 try {
   Object.assign(layers, JSON.parse(localStorage.getItem('miniature.layers') ?? '{}'));
 } catch {}

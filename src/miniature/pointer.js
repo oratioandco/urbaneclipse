@@ -19,6 +19,7 @@ import { shotClear, shotShare, treesClear } from './shotVisibility.js';
 import { params } from './config.js';
 import { EYE_HEIGHT } from './towerShots.js';
 import { toast } from './share.js';
+import { openTowerStreet } from './towerStreetsLayer.js';
 import { app, invalidate, toDirection } from './state.js';
 
 const tool = document.getElementById('photographer');
@@ -327,6 +328,7 @@ renderer.domElement.addEventListener('pointerup', (event) => {
   // A path lies under everything else, so it only takes a tap nothing else wants.
   const hit = app.taps.find((t) => t.kind !== 'path' && inside(t)) ?? app.taps.find((t) => t.kind === 'path' && inside(t));
   if (hit?.kind === 'landmark') app.openLandmarkSpot?.(hit);
+  if (hit?.kind === 'towerStreet') openTowerStreet(hit.street);
   if (hit?.kind === 'spot') {
     const spot = app.spots.find((s) => s.body === hit.body);
     goViewHere({ kind: 'tower', body: spot.body, t: spot.t, x: spot.x, z: spot.z });

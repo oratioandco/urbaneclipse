@@ -183,7 +183,7 @@ function pillAt(text, ux, uy, area) {
  * @param scene.drop { x, y, z } where a dragged photographer would land, or null
  * @returns what can be tapped: [{ kind, x, y, w, h, body?, t? }]
  */
-export function drawOverlay({ camera, target, night, bodies, stands, bottomInset, eye, photographer, paths = [], spots = [], rays = [], hourRays = [], drop = null, eclipse = null, names: showNames = true, frame = null, thirds = false, caption = '' }) {
+export function drawOverlay({ camera, target, night, bodies, stands, bottomInset, eye, photographer, paths = [], spots = [], rays = [], hourRays = [], towerStreets = [], drop = null, eclipse = null, names: showNames = true, frame = null, thirds = false, caption = '' }) {
   const taps = [];
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, innerWidth, innerHeight);
@@ -234,6 +234,7 @@ export function drawOverlay({ camera, target, night, bodies, stands, bottomInset
   // known where the sun's and the moon's pills go, and keep clear of them.
   const hourLabels = drawHourRays(hourRays, project, night, bottomInset);
   drawPaths(paths, project, night, taps, viewKey);
+  drawTowerStreets(towerStreets, project, night, taps, halo);
   for (const ray of rays) drawRay(ray, project, night);
   for (const spot of spots) {
     if (!project(spot.x, spot.y, spot.z, here)) continue;
@@ -418,6 +419,49 @@ function drawPaths(paths, project, night, taps, viewKey) {
     for (const run of kept.runs) strokeRun(run.points, colour, run.clear, path.faint, night);
     for (const tap of kept.taps) taps.push(tap);
   }
+}
+
+/**
+ * Tower streets (towerStreetsLayer.js): the stretch to stand on as a dashed line in ink, so it
+ * reads apart from the sun's orange and the moon's blue, and a ring with the tower's dot at the
+ * far end, where a tap stands you looking down the street at the tower.
+ */
+function drawTowerStreets(streets, project, night, taps, halo) {
+  if (!streets.length) return;
+  const ink = night ? '#f4ede2' : '#2e2a24';
+  const p = {};
+  ctx.save();
+  ctx.lineCap = 'round';
+  // No sight line to the tower: 75 of them made a starburst over the sun's and moon's lines.
+  for (const s of streets) {
+    groundLine(s.a, s.b, project);
+    ctx.setLineDash([]);
+    ctx.strokeStyle = halo;
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for (const s of streets) {
+    if (!project(s.stand.x, s.stand.y, s.stand.z, p)) continue;
+    if (p.x < -20 || p.y < -20 || p.x > innerWidth + 20 || p.y > innerHeight + 20) continue;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+    ctx.fillStyle = halo;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = ink;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = ink;
+    ctx.fill();
+    taps.push({ kind: 'towerStreet', x: p.x - 18, y: p.y - 18, w: 36, h: 36, street: s });
+  }
+  ctx.restore();
 }
 
 /** A straight line on the ground, cut where it passes behind the camera. */

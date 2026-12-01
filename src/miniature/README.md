@@ -218,6 +218,32 @@ with the sun 3° down, all of it from 9° up, down to 0.7 for a full moon and 0.
 the same for every moon row and for "From here". A henge that runs across midnight is one
 moment, on the day of its peak (`streetMomentsOfDay`).
 
+### Tower streets
+
+Streets with the Fernsehturm down the middle of the road, on any day: the layers menu's "Tower
+streets" row (`layers.towerStreets`, off by default). The list is static,
+`public/streets/tower-streets.json`, built offline:
+
+    node scripts/fetch_streets_osm.mjs      # OSM roads into data/streets/osm (skips what is there)
+    # or, when Overpass refuses (it did on 2026-12-01), from Geofabrik's Berlin extract:
+    python scripts/streets_from_pbf.py berlin-latest.osm.pbf   # needs pip install osmium
+    node scripts/build_tower_streets.mjs    # needs public/viewshed/fernsehturm.bin
+
+The rule is `src/lib/towerStreets.ts`. Standing in the middle of a straight street (at least
+200 m, with walls along half its length unless it is no wider than an avenue: Karl-Marx-Allee's
+houses stand back behind its trees), the tower counts when it stands inside the
+opening of the street's far end, seen from there ("down the street"), or within half of it ("in
+the middle"). The far end must be at least 250 m ahead and the tower at least 400 m away. The
+tower's viewshed decides where its sphere is in view, and its building cells give the street's
+width. Of each stretch that passes, the far end is the stand point: it has the most street ahead
+and the most compression. Trees are not checked; the toast says so.
+
+On the map (`overlay.js` `drawTowerStreets`) a stretch is a dashed ink line, so it reads apart
+from the sun's orange and the moon's blue, with a ring at its stand point. A tap on the ring
+(`towerStreetsLayer.js` `openTowerStreet`) stands you there facing the tower, with a lens that
+shows all of it, and opens "From here", which searches when the sun or the moon goes behind the
+tower from that spot.
+
 ### The Siegessäule and the Brandenburger Tor
 
 The sun or moon behind the Viktoria on the column and the quadriga on the gate are rows of a

@@ -53,6 +53,7 @@ import { settleFooting, stepLift, stepWalk } from './walk.js';
 import { loadTrees, setTreeDetail, setTrees, treeMeshes, updateTrees } from './trees.js';
 import { loadBlossom } from './blossomForecast.js';
 import { liftOntoLandmarks } from './landmarks.js';
+import { loadTowerStreets } from './towerStreetsLayer.js';
 import { updateClouds } from './clouds.js';
 import { dayStart, instant } from './clock.js';
 
@@ -279,6 +280,7 @@ function frame(now) {
     spots: [...towerItems(app.spots), ...landmarkItems(app.landmarkSpots)],
     rays: towerItems(app.rays),
     hourRays: towerItems(app.hourRays),
+    towerStreets: layers.towerStreets ? app.towerStreets : [],
     names: layers.names,
     drop: app.drag?.drop ?? null,
   });
@@ -340,6 +342,7 @@ async function start() {
   setLabels(mapData, app.groundAt);
   setMinimapGround(cityUniforms.uMap.value.image, half);
   app.highlights = makeHighlights(scene, app.groundAt);
+  loadTowerStreets();
   app.views = decodeStreets(streetsDoc).map((view, i) => ({ ...view, a: [streetsDoc.scene[i][0], streetsDoc.scene[i][1]], b: [streetsDoc.scene[i][2], streetsDoc.scene[i][3]] }));
   updateDay();
   updateSun();
