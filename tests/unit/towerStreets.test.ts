@@ -10,6 +10,7 @@ import {
   framingWord,
   longestStretch,
   towerStreetLens,
+  towerStreetAt,
   type XY,
 } from '../../src/lib/towerStreets';
 
@@ -153,5 +154,27 @@ describe.runIf(existsSync(DATA))('the published list', () => {
     expect(kma?.bearingDeg).toBeLessThan(285);
     expect(doc.views.some((v: { name: string }) => v.name === 'Frankfurter Allee')).toBe(true);
     expect(doc.views.some((v: { name: string }) => v.name === 'Unter den Linden')).toBe(false);
+  });
+});
+
+describe('a spot on a tower street', () => {
+  const street = { name: 'Test', lat: 0, lon: 0, ...(() => {
+    const a = toLatLon([0, -3000]);
+    const b = toLatLon([0, -2600]);
+    return { fromLat: a.lat, fromLon: a.lon, toLat: b.lat, toLon: b.lon };
+  })(), halfWidthM: 20, fit: 'middle' as const };
+
+  it('counts within the middle half of the road and along the stretch', () => {
+    const on = toLatLon([8, -2800]);
+    expect(towerStreetAt(on.lat, on.lon, [street])?.name).toBe('Test');
+    const end = toLatLon([0, -2590]);
+    expect(towerStreetAt(end.lat, end.lon, [street])).not.toBeNull();
+  });
+
+  it('does not count beside the road or past the stretch', () => {
+    const side = toLatLon([14, -2800]);
+    expect(towerStreetAt(side.lat, side.lon, [street])).toBeNull();
+    const past = toLatLon([0, -2500]);
+    expect(towerStreetAt(past.lat, past.lon, [street])).toBeNull();
   });
 });

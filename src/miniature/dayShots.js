@@ -30,6 +30,19 @@ import { dayEndOf } from './dayMath.js';
 import { formatClock } from './time.js';
 import { computeLandmarkPasses, landmarkRows } from './landmarkShots.js';
 import { berlinDayStart } from './berlinClock.js';
+import { towerStreetAt } from '../lib/towerStreets.ts';
+
+/**
+ * The tower streets (public/streets/tower-streets.json), once loaded: a tower shot with a spot on
+ * one has the tower down that street too, the best picture the planner can offer. Set by
+ * towerStreetsLayer.js before the first rows; a call can pass its own as `flags.towerStreets`.
+ */
+let towerStreetList = [];
+export function setTowerStreets(list) {
+  towerStreetList = list ?? [];
+}
+/** How much a tower shot that is also a tower street counts over one that is not. */
+export const TOWER_STREET_SCORE = 1.25;
 import { litPercent, moonShows, paleMoon, TREES_BARE, TREES_BARE_NOTE, TREES_IN_WAY, TREES_IN_WAY_NOTE, TREES_IN_WAY_SCORE, TREES_UNCHECKED } from './spectacle.js';
 import { bodyAgainstTower, discOverSphere, EYE_HEIGHT, SPHERE_CENTRE_AGL, SPHERE_TOP_AGL, TIP_AGL, towerSentence, visibleMoon } from './towerShots.js';
 
@@ -88,7 +101,7 @@ export function computeDayPaths(from, shed = null) {
  * two of them apart.
  */
 export function collectRows(paths, moments, from, flags = {}, passes = []) {
-  const { tower = true, streets = true, sun = true, moon = true, landmarks = true, seesTower = null, treesAt = null, covered = null } = flags;
+  const { tower = true, streets = true, sun = true, moon = true, landmarks = true, seesTower = null, treesAt = null, covered = null, towerStreets = towerStreetList } = flags;
   if (!dayCovered(from, covered)) return [];
   const shown = (item) => (item.body === 'moon' ? moon : sun);
   const rows = [];
@@ -191,6 +204,25 @@ export function collectRows(paths, moments, from, flags = {}, passes = []) {
           // For joining neighbours (below): the stretch of minutes its spots serve.
           span: [first.t, lastPoint.t],
         });
+        // The tower down a street as well: a minute of the pass whose spot stands on a tower
+        // street. The spot moves sideways across a street at up to 15 m a minute, so the pass
+        // is walked in 20-second steps; the minute nearest the row's own wins.
+        if (towerStreets.length) {
+          let best = null;
+          for (let t = first.t; t <= lastPoint.t; t += 20_000) {
+            const spot = spotAt(t);
+            if (spot.sky.alt < 1 || (seesTower && !seesTower(spot.lat, spot.lon))) continue;
+            const street = towerStreetAt(spot.lat, spot.lon, towerStreets);
+            if (street && (!best || Math.abs(t - align) < Math.abs(best.t - align))) best = { street, spot, t };
+          }
+          if (best) {
+            const row = rows[rows.length - 1];
+            const t = Math.round(best.t / 60_000) * 60_000;
+            row.towerStreet = { name: best.street.name, t, at: [best.spot.lat, best.spot.lon], fit: best.street.fit };
+            row.score *= TOWER_STREET_SCORE;
+            row.alternates.push({ t, at: row.towerStreet.at });
+          }
+        }
       }
     }
   }
@@ -384,6 +416,8 @@ export function collectRows(paths, moments, from, flags = {}, passes = []) {
       row.bareTrees = true;
       row.detail = `${row.detail} \u00b7 ${TREES_BARE_NOTE}`;
     } else if (!row.caution) row.caution = TREES_UNCHECKED;
+    // Last, after the joins and the trees: the street, and the minute its spot holds.
+    if (row.towerStreet) row.detail = `${row.detail} \u00b7 tower down ${row.towerStreet.name} at ${formatClock(row.towerStreet.t)}`;
   }
   listed.sort((a, b) => a.t - b.t);
   return listed;
@@ -405,6 +439,10 @@ function joinNeighbours(rows) {
     if (b.start > a.until + 5 * 60_000) continue;
     const [keep, drop] = b.score > a.score ? [b, a] : [a, b];
     keep.alternates = [...(keep.alternates ?? []), { t: drop.openAt, at: drop.at }, ...(drop.alternates ?? [])];
+    if (drop.towerStreet && !keep.towerStreet) {
+      keep.towerStreet = drop.towerStreet;
+      keep.score *= TOWER_STREET_SCORE;
+    }
     keep.span = [Math.min(keep.span[0], drop.span[0]), Math.max(keep.span[1], drop.span[1])];
     const others = ` \u00b7 other spots ${formatClock(keep.span[0])}\u2013${formatClock(keep.span[1])}`;
     keep.detail = keep.detail.includes(' \u00b7 other spots ') ? keep.detail.replace(/ \u00b7 other spots [^\u00b7]*$/, others) : `${keep.detail}${others}`;

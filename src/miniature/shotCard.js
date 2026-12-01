@@ -342,6 +342,14 @@ export function shotCard(shot, verdict = null, { size = 'card', tag = 'button', 
     said.append(word);
     if (verdict.reason) said.append(span('sc-why', verdict.reason));
   }
+  // The tower down a street as well (dayShots.js `towerStreet`): the best picture there is.
+  if (shot.towerStreet) {
+    const badge = span('sc-badge');
+    badge.innerHTML = icon('tower-street', { size: 12 });
+    badge.append(size === 'ticket' ? 'Street' : 'Tower street');
+    badge.title = `The tower down ${shot.towerStreet.name} too, at ${formatClock(shot.towerStreet.t)}`;
+    said.append(badge);
+  }
 
   const kind = `${shot.kind === 'tower' ? 'tower' : 'henge'}-${shot.body}`;
   const what = span('sc-what');

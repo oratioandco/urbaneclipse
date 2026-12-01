@@ -17,7 +17,7 @@ import { formatClock } from '../miniature/time.js';
 import { countdown, shotVerdict } from '../miniature/verdict.js';
 import { cloudsFor, forecastReach } from '../miniature/weather.js';
 import { answer, countsLine, dayLine, dayLink, groupDay, nextWorth, parseNow, planLink, threeDays, withoutContinued } from './grid.js';
-import { dayShots } from '../miniature/dayShots.js';
+import { dayShots, setTowerStreets } from '../miniature/dayShots.js';
 import { sampleBody } from '../lib/bodyPosition.ts';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { bestOf, isNight } from './grid.js';
@@ -225,7 +225,14 @@ async function computeShots() {
 /** The viewshed and the streets, then the shots. Either may fail without taking the other along. */
 async function loadCity() {
   root.dataset.state = 'loading';
-  const [shed, views, ...landmarks] = await Promise.allSettled([loadViewshed(), loadStreets(), ...FIGURE_TARGETS.map((target) => loadViewshed(target.id))]);
+  const [shed, views, towerStreets, ...landmarks] = await Promise.allSettled([
+    loadViewshed(),
+    loadStreets(),
+    fetch('/streets/tower-streets.json').then((response) => response.json()),
+    ...FIGURE_TARGETS.map((target) => loadViewshed(target.id)),
+  ]);
+  // A tower shot with a spot on a tower street says so (dayShots.js); without the list it just doesn't.
+  if (towerStreets.status === 'fulfilled') setTowerStreets(towerStreets.value.views);
   state.shed = shed.status === 'fulfilled' ? shed.value : null;
   state.views = views.status === 'fulfilled' ? views.value : null;
   // A landmark whose viewshed did not load has no shots: unchecked ones are not offered.

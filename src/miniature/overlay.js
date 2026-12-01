@@ -433,7 +433,10 @@ function drawTowerStreets(streets, project, night, taps, halo) {
   ctx.save();
   ctx.lineCap = 'round';
   // No sight line to the tower: 75 of them made a starburst over the sun's and moon's lines.
+  // A street whose trees hide the sphere in this season (towerStreetsLayer.js `treeStatus`) is
+  // drawn faded; the list comes with those first, so the clear ones lie on top.
   for (const s of streets) {
+    ctx.globalAlpha = s.status === 'clear' || s.status === 'unchecked' ? 1 : 0.4;
     groundLine(s.a, s.b, project);
     ctx.setLineDash([]);
     ctx.strokeStyle = halo;
@@ -446,8 +449,11 @@ function drawTowerStreets(streets, project, night, taps, halo) {
   }
   ctx.setLineDash([]);
   for (const s of streets) {
-    if (!project(s.stand.x, s.stand.y, s.stand.z, p)) continue;
+    const ring = s.ring ?? s.stand;
+    if (!project(ring.x, ring.y, ring.z, p)) continue;
     if (p.x < -20 || p.y < -20 || p.x > innerWidth + 20 || p.y > innerHeight + 20) continue;
+    const faded = s.status !== 'clear' && s.status !== 'unchecked';
+    ctx.globalAlpha = faded ? 0.55 : 1;
     ctx.beginPath();
     ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
     ctx.fillStyle = halo;
@@ -455,10 +461,13 @@ function drawTowerStreets(streets, project, night, taps, halo) {
     ctx.lineWidth = 2.5;
     ctx.strokeStyle = ink;
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-    ctx.fillStyle = ink;
-    ctx.fill();
+    // The dot: where the tower is clear of trees. A faded ring has none.
+    if (!faded) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = ink;
+      ctx.fill();
+    }
     taps.push({ kind: 'towerStreet', x: p.x - 18, y: p.y - 18, w: 36, h: 36, street: s });
   }
   ctx.restore();

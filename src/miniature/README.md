@@ -236,7 +236,26 @@ opening of the street's far end, seen from there ("down the street"), or within 
 the middle"). The far end must be at least 250 m ahead and the tower at least 400 m away. The
 tower's viewshed decides where its sphere is in view, and its building cells give the street's
 width. Of each stretch that passes, the far end is the stand point: it has the most street ahead
-and the most compression. Trees are not checked; the toast says so.
+and the most compression.
+
+Trees rank them once the register has loaded (`rankTowerStreetsByTrees`): along each stretch,
+every 15 m from the far end, five rays to the sphere (centre, top, bottom, sides) through the
+crowns and trunks the scene draws (`treesAlong`, `treeInRay`), in leaf and bare. The first spot
+where trees hide no more than `MAY_HIDE` is where the ring sits and a tap opens. In the season of
+the planner's date a street is `clear`, `winter` (clear only once the leaves are down) or
+`trees` (`treeStatus`); the last two are drawn faded, without the ring's dot, under the clear
+ones, and the toast says which.
+
+**The badge.** A sun or moon tower shot whose pass has a spot on a tower street carries
+`towerStreet` (`dayShots.js`: the pass is walked in 20-second steps, since the spot crosses a
+street sideways at up to 15 m a minute; `towerStreetAt` in `src/lib/towerStreets.ts` decides
+"on the street": the middle half of the road, along the marked stretch). The row scores
+`TOWER_STREET_SCORE` (1.25) times more, its detail ends "tower down Karl-Marx-Allee at 4:12 PM",
+the spot joins its alternates, and its card shows a "Tower street" pill beside the verdict. In
+the year from 2026-12-02 that is 132 of 3,635 tower rows: Prenzlauer Allee 55, Singerstraße 31,
+Karl-Marx-Allee 22, Oranienburger Straße 15, Frankfurter Allee 4, and a few more. The list is
+fetched alongside the city and set (`setTowerStreets`) before the first rows; the home page
+does the same.
 
 On the map (`overlay.js` `drawTowerStreets`) a stretch is a dashed ink line, so it reads apart
 from the sun's orange and the moon's blue, with a ring at its stand point. A tap on the ring

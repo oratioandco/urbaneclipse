@@ -215,3 +215,37 @@ export function towerStreetLens(distanceM: number): number {
   const lenses = [24, 28, 35, 50, 70, 85, 105, 135, 200, 300, 400];
   return lenses.reduce((best, l) => (Math.abs(Math.log(l / mm)) < Math.abs(Math.log(best / mm)) ? l : best));
 }
+
+/** A tower street as public/streets/tower-streets.json lists it (the fields the planner uses). */
+export interface TowerStreet {
+  name: string;
+  lat: number;
+  lon: number;
+  fromLat: number;
+  fromLon: number;
+  toLat: number;
+  toLon: number;
+  halfWidthM: number;
+  fit: 'middle' | 'street';
+}
+
+/**
+ * The tower street a point stands on, or null: within the middle half of the road across
+ * (at least 6 m either side of the axis) and along its marked stretch, 15 m over either end.
+ * A sun or moon tower shot whose spot passes this has the tower down that street too.
+ */
+export function towerStreetAt<T extends TowerStreet>(lat: number, lon: number, streets: ReadonlyArray<T>): T | null {
+  const p = toXY(lat, lon);
+  for (const s of streets) {
+    const a = toXY(s.fromLat, s.fromLon);
+    const b = toXY(s.toLat, s.toLon);
+    const vx = b[0] - a[0];
+    const vy = b[1] - a[1];
+    const length = Math.hypot(vx, vy) || 1;
+    const along = ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / length;
+    if (along < -15 || along > length + 15) continue;
+    const across = Math.abs((p[0] - a[0]) * vy - (p[1] - a[1]) * vx) / length;
+    if (across <= Math.max(6, s.halfWidthM * 0.5)) return s;
+  }
+  return null;
+}
