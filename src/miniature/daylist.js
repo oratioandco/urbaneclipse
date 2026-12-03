@@ -183,6 +183,24 @@ export function checkTicket() {
   ticketStood = null;
   invalidate();
 }
+/**
+ * The day's sun and moon shots behind the tower as spots on the map (overlay.js
+ * `drawShotSpots`): where to stand for each row, in the scene, with the row itself, which a tap
+ * opens. The landmarks' stand points are drawn by plan.js; a row without a spot has none.
+ */
+let spotsMemo = { rows: null, spots: [] };
+export function shotSpots() {
+  const rows = currentRows();
+  if (spotsMemo.rows !== rows) {
+    const spots = rows
+      .filter((row) => row.kind === 'tower' && row.at)
+      .map((row) => ({ body: row.body, t: row.t, row, street: row.towerStreet?.name ?? '', ...toScene({ lat: row.at[0], lon: row.at[1] }) }));
+    spotsMemo = { rows, spots };
+  }
+  return spotsMemo.spots;
+}
+/** A tap on one of those spots (pointer.js) opens its shot, as its row in the list does. */
+app.openShotSpot = (row) => openShot(row, dayVerdict(row));
 /** A tap on a landmark's stand point on the map (plan.js, pointer.js) opens that row's shot. */
 app.openLandmarkSpot = (spot) => {
   const row = currentRows().find((r) => r.target === spot.target && r.body === spot.body && r.t === spot.t);

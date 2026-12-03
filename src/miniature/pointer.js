@@ -331,6 +331,7 @@ renderer.domElement.addEventListener('pointerup', (event) => {
   if (event.pointerType !== 'mouse' || !viewable) showViewHere(viewable, event.clientX, event.clientY);
   if (hit?.kind === 'landmark') app.openLandmarkSpot?.(hit);
   if (hit?.kind === 'towerStreet') openTowerStreet(hit.street);
+  if (hit?.kind === 'shotSpot') app.openShotSpot?.(hit.row);
   if (hit?.kind === 'spot') {
     const spot = app.spots.find((s) => s.body === hit.body);
     goViewHere({ kind: 'tower', body: spot.body, t: spot.t, x: spot.x, z: spot.z });

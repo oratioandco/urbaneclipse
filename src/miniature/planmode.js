@@ -280,7 +280,7 @@ export function renderPlanCards() {
     const what = filter === 'all' ? 'shots' : `${filter} shots`;
     const cloudy = blocks.some((block) => block.rows > 0);
     const text = cloudy
-      ? `Skip: too much cloud for the ${blocks.reduce((sum, block) => sum + block.rows, 0)} ${what} that line up in the next three days. Open a day above to see them.`
+      ? `Skip: too much cloud for the ${blocks.reduce((sum, block) => sum + block.rows, 0)} ${what} that line up in the next three days. Open a day above to see them, or tap a ring on the map to stand at one of today's spots.`
       : `No ${what} line up in the next three days. Try another day.`;
     panel.replaceChildren(cloudy ? Object.assign(document.createElement('p'), { className: 'muted', textContent: text }) : emptyNote(text));
     return;

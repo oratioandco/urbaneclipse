@@ -218,6 +218,16 @@ with the sun 3° down, all of it from 9° up, down to 0.7 for a full moon and 0.
 the same for every moon row and for "From here". A henge that runs across midnight is one
 moment, on the day of its peak (`streetMomentsOfDay`).
 
+### Photo spots on the map
+
+Each sun or moon shot behind the sphere on the chosen day has a ring on the map where you stand
+for it (the tower mark of marks.js, in the body's colour), with its minute next to it. Tower
+street rows also show the street's name. A tap opens the shot the same way its row in the list
+does. The list comes from `shotSpots()` in daylist.js and is drawn by `drawShotSpots` in
+overlay.js. The rings follow the Tower layer and the Sun and Moon switches, and the hour labels
+keep clear of them. They show the geometry whatever the weather, so on cloudy days the map still
+shows where each shot is.
+
 ### Tower streets
 
 Streets with the Fernsehturm down the middle of the road, on any day: the layers menu's "Tower

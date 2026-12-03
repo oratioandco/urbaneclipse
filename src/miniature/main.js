@@ -15,7 +15,7 @@
  * light or the view moves.
  */
 import * as THREE from 'three';
-import { currentRows } from './daylist.js';
+import { currentRows, shotSpots } from './daylist.js';
 import './tips.js';
 import { MeshoptDecoder } from 'meshoptimizer/decoder';
 import { decodeStreets } from '../lib/streets.ts';
@@ -281,6 +281,7 @@ function frame(now) {
     rays: towerItems(app.rays),
     hourRays: towerItems(app.hourRays),
     towerStreets: layers.towerStreets ? towerStreetsToDraw() : [],
+    shotSpots: app.dayReady ? towerItems(shotSpots()) : [],
     names: layers.names,
     drop: app.drag?.drop ?? null,
   });
@@ -442,7 +443,7 @@ updateSun();
 requestAnimationFrame(frame);
 start().then(openLinkedView);
 window.__sky = skyUniforms;
-window.__mini = { dayRows: () => currentRows(), shotShareAt: async (row, at, t = row.openAt ?? row.t) => {
+window.__mini = { dayRows: () => currentRows(), taps: () => app.taps, shotShareAt: async (row, at, t = row.openAt ?? row.t) => {
     // What a row's shot would be from another place and minute, in full detail: for asking
     // about a row's own spots (scripts/adversarial/crawl.test.ts). `trees` is what the tree
     // list keeps for the place: in the way in full leaf, and bare.

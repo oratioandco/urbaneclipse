@@ -2,7 +2,7 @@
  * Everything that stays flat to the screen: street names, pills pointing to the sun and moon,
  * and where to stand on a lit-up street. A plain canvas redrawn when the view changes.
  */
-import { formatMinutes } from './time.js';
+import { formatClock, formatMinutes } from './time.js';
 import { drawMoon, drawSun } from './bodies.js';
 import { drawMark } from './marks.js';
 import { frameRect } from './eye.js';
@@ -180,10 +180,11 @@ function pillAt(text, ux, uy, area) {
  * @param scene.spots [{ body, x, y, z, t }] where to stand on each path at the chosen time
  * @param scene.rays [{ body, base, far, near }] the line through the tower toward each body now
  * @param scene.hourRays [{ body, hour, t, base, far }] the line through the tower at each whole hour
+ * @param scene.shotSpots [{ body, x, y, z, t, row, street? }] the day's sun and moon tower shots, where to stand
  * @param scene.drop { x, y, z } where a dragged photographer would land, or null
  * @returns what can be tapped: [{ kind, x, y, w, h, body?, t? }]
  */
-export function drawOverlay({ camera, target, night, bodies, stands, bottomInset, eye, photographer, paths = [], spots = [], rays = [], hourRays = [], towerStreets = [], drop = null, eclipse = null, names: showNames = true, frame = null, thirds = false, caption = '' }) {
+export function drawOverlay({ camera, target, night, bodies, stands, bottomInset, eye, photographer, paths = [], spots = [], rays = [], hourRays = [], towerStreets = [], shotSpots = [], drop = null, eclipse = null, names: showNames = true, frame = null, thirds = false, caption = '' }) {
   const taps = [];
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, innerWidth, innerHeight);
@@ -235,6 +236,7 @@ export function drawOverlay({ camera, target, night, bodies, stands, bottomInset
   const hourLabels = drawHourRays(hourRays, project, night, bottomInset);
   drawPaths(paths, project, night, taps, viewKey);
   drawTowerStreets(towerStreets, project, night, taps, halo);
+  const spotBoxes = drawShotSpots(shotSpots, project, fill, halo, taps);
   for (const ray of rays) drawRay(ray, project, night);
   for (const spot of spots) {
     if (!project(spot.x, spot.y, spot.z, here)) continue;
@@ -339,11 +341,12 @@ export function drawOverlay({ camera, target, night, bodies, stands, bottomInset
       pills[1].y = y - PILL_H / 2 - BEAK < area.top || y + PILL_H / 2 + BEAK > area.bottom ? pills[0].y - down * clear : y;
     }
   }
-  hourLabels(pills.map((pill) => {
+  // The day's photo spots and their minutes keep their room too: an hour is on its line anyway.
+  hourLabels([...spotBoxes, ...pills.map((pill) => {
     ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
     const half = (40 + ctx.measureText(pill.text).width + 12) / 2;
     return { x0: pill.x - half - 4, x1: pill.x + half + 4, y0: pill.y - PILL_H / 2 - 4, y1: pill.y + PILL_H / 2 + 4 };
-  }), taps);
+  })], taps);
   for (const pill of pills) taps.push(drawPill(pill));
   return taps;
 }
@@ -471,6 +474,49 @@ function drawTowerStreets(streets, project, night, taps, halo) {
     taps.push({ kind: 'towerStreet', x: p.x - 18, y: p.y - 18, w: 36, h: 36, street: s });
   }
   ctx.restore();
+}
+
+/**
+ * The day's sun and moon shots behind the tower (daylist.js `shotSpots`): each where to stand,
+ * as the tower mark of marks.js, with its minute beside it, and a tap opens the shot. They are
+ * the map's own photo spots for the sphere, as the tower streets' rings are for the tower; with
+ * days of cloud ahead the map still shows where each one is (Tobias, 3 December 2026). A
+ * minute that would sit on another's is left out; the mark stays. Returns the boxes they take,
+ * which the hour labels keep clear of.
+ */
+function drawShotSpots(spots, project, fill, halo, taps) {
+  const p = {};
+  const shown = [];
+  for (const s of spots) {
+    if (!project(s.x, s.y, s.z, p)) continue;
+    if (p.x < -20 || p.y < -20 || p.x > innerWidth + 20 || p.y > innerHeight + 20) continue;
+    drawMark(ctx, `tower-${s.body}`, p.x, p.y, 22, halo);
+    taps.push({ kind: 'shotSpot', x: p.x - 18, y: p.y - 18, w: 36, h: 36, body: s.body, t: s.t, row: s.row });
+    shown.push({ s, x: p.x, y: p.y });
+  }
+  // The minutes once every mark is down, beside their mark on the right, else on the left,
+  // clear of the other marks and minutes.
+  const kept = shown.map(({ x, y }) => ({ x0: x - 12, x1: x + 12, y0: y - 12, y1: y + 12 }));
+  const hits = (box) => kept.some((q) => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0);
+  ctx.save();
+  ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 3.5;
+  for (const { s, x, y } of shown) {
+    const text = s.street ? `${formatClock(s.t)} \u00b7 ${s.street}` : formatClock(s.t);
+    const width = ctx.measureText(text).width;
+    const box = [x + 14, x - 14 - width].map((x0) => ({ x0, x1: x0 + width, y0: y - 8, y1: y + 8 })).find((b) => !hits(b));
+    if (!box) continue;
+    kept.push(box);
+    ctx.strokeStyle = halo;
+    ctx.strokeText(text, box.x0, y);
+    ctx.fillStyle = fill;
+    ctx.fillText(text, box.x0, y);
+  }
+  ctx.restore();
+  return kept;
 }
 
 /** A straight line on the ground, cut where it passes behind the camera. */

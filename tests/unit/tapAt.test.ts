@@ -18,4 +18,9 @@ describe('tapAt', () => {
     expect(tapAt([dot, label('moon', 99, 99), pill], 99, 99)?.kind).toBe('pill');
     expect(tapAt([dot], 300, 300)).toBeUndefined();
   });
+  it('gives a photo spot on the path (overlay.js `drawShotSpots`) before the hour label beside it and the path under it', () => {
+    const spot = { kind: 'shotSpot', body: 'sun', x: 82, y: 82, w: 36, h: 36 };
+    const dot = { kind: 'path', body: 'sun', x: 91, y: 91, w: 18, h: 18 };
+    expect(tapAt([dot, label('sun', 112, 100), spot], 108, 100)?.kind).toBe('shotSpot');
+  });
 });
