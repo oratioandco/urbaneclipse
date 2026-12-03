@@ -1,7 +1,7 @@
 /** The day as a list in the panel's planning: tower alignments and street henges, each a tap away. */
 import { shotCard } from './shotCard.js';
 import { moreStreets } from './spectacle.js';
-import { collectRows as collectShots, coveredBy, shotStillHeld, towerSeenFrom, treesSeenFrom } from './dayShots.js';
+import { collectRows as collectShots, coveredBy, shotStillHeld, towerSeenFrom, towerStreetShot, treesSeenFrom } from './dayShots.js';
 import { icon } from './icons.js';
 import { layers, showAllShots, switchedOff } from './chrome.js';
 import { dayStart, instant } from './clock.js';
@@ -91,7 +91,7 @@ export function snapMinute(t) {
 
 /** A list row: the shot card at its row size, with the chevron that says it opens. */
 export function shotRow(shot, verdict, onClick) {
-  const item = shotCard(shot, verdict, { size: 'row' });
+  const item = shotCard(shot, verdict, { size: 'row', onStreet: (row) => openStreetSpot(row, verdict) });
   item.insertAdjacentHTML('beforeend', icon('chevron-right', { size: 16, className: 'chev' }));
   item.addEventListener('click', onClick);
   return item;
@@ -133,6 +133,16 @@ function otherStreets(row) {
     more.setAttribute('aria-expanded', String(!list.hidden));
   });
   return [more, list];
+}
+/**
+ * A tap on a card's "Tower street" badge: the same shot from its spot on the tower street
+ * (dayShots.js `towerStreetShot`), flown to and checked there like any shot.
+ */
+export function openStreetSpot(row, verdict) {
+  const street = towerStreetShot(row);
+  if (!street) return;
+  street.go = () => goViewHere({ ...flightTo(street), row: street });
+  openShot(street, verdict);
 }
 export function openShot(row, verdict) {
   showTicket(row, verdict);

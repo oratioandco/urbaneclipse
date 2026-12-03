@@ -27,6 +27,10 @@ export interface ShotRow {
   look: [number, number];
   lens: number;
   moment?: StreetMoment;
+  /** A tower shot whose pass also has a spot on a tower street: that street, minute, spot and look. */
+  towerStreet?: { name: string; t: number; at: [number, number]; look?: [number, number]; fit: 'middle' | 'street' };
+  /** Set on `towerStreetShot`'s copy: `at` is the spot to stand on. */
+  streetSpot?: boolean;
 }
 export interface ShotFlags {
   tower?: boolean;
@@ -52,6 +56,9 @@ export function coveredBy(shed?: Viewshed | null): { from: string; to: string } 
 export function dayCovered(from: number, covered?: { from: string; to: string } | null): boolean;
 export function withoutContinued(rows: ShotRow[], from: number, dayBefore?: ShotRow[]): ShotRow[];
 export function shotKey(row: ShotRow): string;
+export function towerStreetShot(row: ShotRow): ShotRow | null;
+export function setTowerStreets(list: ReadonlyArray<import('../lib/towerStreets.ts').TowerStreet> | null): void;
+export const TOWER_STREET_SCORE: number;
 export function findShot(rows: ShotRow[], key: string, t: number): ShotRow | null;
 export function dayShots(from: number, data?: { shed?: Viewshed | null; views?: StreetView[] }): ShotRow[];
 export function streetStatus(row: ShotRow | null | undefined, t: number): { text: string; state: 'now' | 'soon'; body: Body; jumpTo: number | null } | null;

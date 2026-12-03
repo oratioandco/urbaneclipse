@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { planLink } from '../../../home/grid.js';
-import type { ShotRow } from '../../../miniature/dayShots.js';
+import { towerStreetShot, type ShotRow } from '../../../miniature/dayShots.js';
 import { shotCard } from '../../../miniature/shotCard.js';
 import '../../../miniature/shotcard.css';
 
@@ -17,7 +17,7 @@ export default function ShotRows({ rows, now }: { rows: ShotRow[]; now: number }
     el.replaceChildren(
       ...rows.map((row) => {
         // No forecast is read on this page: the card says so rather than nothing.
-        const card = shotCard(row, null, { size: 'row', tag: 'a' }) as HTMLAnchorElement;
+        const card = shotCard(row, null, { size: 'row', tag: 'a', onStreet: (shot) => location.assign(planLink(towerStreetShot(shot) ?? shot)) }) as HTMLAnchorElement;
         card.href = planLink(row);
         card.dataset.past = String((row.until ?? row.t) < now);
         return card;

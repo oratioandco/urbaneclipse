@@ -17,7 +17,7 @@ import { skyPalette } from '../lib/skyPalette.ts';
 import { dateInput, dayEnd, dayStart, instantOfMinute, minuteOf } from './clock.js';
 import { phaseStops } from './dayMath.js';
 import { bodyIcon } from './bodyAt.js';
-import { currentRows, dayVerdict, emptyNote, markKind, openShot, showVerdict } from './daylist.js';
+import { currentRows, dayVerdict, emptyNote, markKind, openShot, openStreetSpot, showVerdict } from './daylist.js';
 import { icon } from './icons.js';
 import { MARK_NAMES, clusterBody, clusterMarks, markBody } from './marks.js';
 import { shotCard } from './shotCard.js';
@@ -227,7 +227,7 @@ function drawShots() {
     ...rows.map((row, i) => {
       const verdict = drawn.verdicts[i];
       // The one shot card (shotCard.js), at its card size.
-      const card = shotCard(row, verdict, { pixels: STRIP_PIXELS });
+      const card = shotCard(row, verdict, { pixels: STRIP_PIXELS, onStreet: (shot) => openStreetSpot(shot, verdict) });
       card.dataset.index = String(i);
       card.title = `${row.title} (${MARK_NAMES[markKind(row)].toLowerCase()}) · ${row.detail}`;
       const go = Object.assign(document.createElement('span'), { className: 'sc-go', textContent: 'View from here' });

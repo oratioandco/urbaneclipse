@@ -17,7 +17,7 @@ import { formatClock } from '../miniature/time.js';
 import { countdown, shotVerdict } from '../miniature/verdict.js';
 import { cloudsFor, forecastReach } from '../miniature/weather.js';
 import { answer, countsLine, dayLine, dayLink, groupDay, nextWorth, parseNow, planLink, threeDays, withoutContinued } from './grid.js';
-import { dayShots, setTowerStreets } from '../miniature/dayShots.js';
+import { dayShots, setTowerStreets, towerStreetShot } from '../miniature/dayShots.js';
 import { sampleBody } from '../lib/bodyPosition.ts';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { bestOf, isNight } from './grid.js';
@@ -76,7 +76,7 @@ function forecastState() {
 function card(rated, day, { hero = false, now } = {}) {
   const { shot, verdict } = rated;
   // A link: the card names itself (its day, time, shot and verdict) for a screen reader.
-  const node = shotCard(shot, verdict, { size: 'card', tag: 'a', day: day.name });
+  const node = shotCard(shot, verdict, { size: 'card', tag: 'a', day: day.name, onStreet: (s) => location.assign(planLink(towerStreetShot(s))) });
   node.href = planLink(shot);
   if (hero) {
     node.classList.add('home-hero');

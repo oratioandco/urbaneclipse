@@ -218,7 +218,7 @@ export function collectRows(paths, moments, from, flags = {}, passes = []) {
           if (best) {
             const row = rows[rows.length - 1];
             const t = Math.round(best.t / 60_000) * 60_000;
-            row.towerStreet = { name: best.street.name, t, at: [best.spot.lat, best.spot.lon], fit: best.street.fit };
+            row.towerStreet = { name: best.street.name, t, at: [best.spot.lat, best.spot.lon], look: [best.spot.sky.az, Math.max(0, best.spot.sky.alt)], fit: best.street.fit };
             row.score *= TOWER_STREET_SCORE;
             row.alternates.push({ t, at: row.towerStreet.at });
           }
@@ -492,6 +492,29 @@ export function findShot(rows, key, t) {
     if (off <= 3 * 3_600_000 && (!best || off < best.off)) best = { row, off };
   }
   return best ? best.row : null;
+}
+
+/**
+ * A tower row's shot from its tower-street spot (`row.towerStreet`), for a tap on the badge:
+ * the same pass, at the minute and on the spot where the tower stands down that street too.
+ * Its `streetSpot` tells a link to stand there (grid.js `planLink`, `here=1`) rather than
+ * search from the row's own spot. Null for a row without one.
+ */
+export function towerStreetShot(row) {
+  const street = row?.towerStreet;
+  if (!street) return null;
+  return {
+    ...row,
+    t: street.t,
+    openAt: street.t,
+    start: Math.min(row.start ?? street.t, street.t),
+    until: Math.max(row.until ?? street.t, street.t),
+    at: street.at,
+    look: street.look ?? row.look,
+    stand: `on ${street.name}`,
+    alternates: [],
+    streetSpot: true,
+  };
 }
 
 /** How far one may walk from where a shot's card was put up, and how long before or after it, and it is still that shot. */

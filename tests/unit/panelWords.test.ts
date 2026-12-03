@@ -68,7 +68,7 @@ describe('one sun, one moon, one set of marks', () => {
   it('has one shot card: the strip, the lists and the ticket all build it from shotCard.js', () => {
     const read = (file: string) => readFileSync(new URL(`../../src/miniature/${file}`, import.meta.url), 'utf8');
     expect(read('dayview.js')).toMatch(/shotCard\(row, verdict, /);
-    expect(read('daylist.js')).toMatch(/shotCard\(shot, verdict, \{ size: 'row' \}\)/);
+    expect(read('daylist.js')).toMatch(/shotCard\(shot, verdict, \{ size: 'row'[,} ]/);
     expect(read('daylist.js')).toMatch(/size: 'ticket'/);
     expect(read('planmode.js')).toMatch(/shotRow\(/);
     // The frame's sun and moon are the canonical ones, its marks the one set.

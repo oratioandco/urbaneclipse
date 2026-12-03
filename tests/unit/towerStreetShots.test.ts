@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { decodeViewshed } from '../../src/lib/viewshed';
 import { towerStreetAt, toXY, bearing } from '../../src/lib/towerStreets';
 import { berlinDayStart } from '../../src/miniature/berlinClock.js';
-import { dayShots, setTowerStreets, TOWER_STREET_SCORE } from '../../src/miniature/dayShots.js';
+import { dayShots, setTowerStreets, towerStreetShot, TOWER_STREET_SCORE } from '../../src/miniature/dayShots.js';
+import { planLink } from '../../src/home/grid.js';
 
 const header = JSON.parse(readFileSync('public/viewshed/fernsehturm.json', 'utf8'));
 const shed = decodeViewshed(header, new Uint8Array(readFileSync('public/viewshed/fernsehturm.bin')));
@@ -34,6 +35,18 @@ describe('the tower-street badge', () => {
     expect(bearing(toXY(lat, lon), [0, 0])).toBeLessThan(285);
     // The planner can open it: it is one of the row's alternates.
     expect(row.alternates.some((a: Row) => a.t === row.towerStreet.t)).toBe(true);
+    // A tap on the badge stands one there (towerStreetShot): that spot and minute, looking at
+    // the sun or moon, which is behind the sphere, so on the bearing to the tower within a degree.
+    const there = towerStreetShot(row as never) as Row;
+    expect(there.at).toEqual(row.towerStreet.at);
+    expect(there.t).toBe(row.towerStreet.t);
+    const off = Math.abs(((there.look[0] - bearing(toXY(lat, lon), [0, 0]) + 540) % 360) - 180);
+    expect(off).toBeLessThan(1);
+    // Its link says the spot is the one to stand on, not a start for a search.
+    const link = new URL(planLink(there as never), 'https://x');
+    expect(link.searchParams.get('here')).toBe('1');
+    expect(link.searchParams.get('at')).toBe(`${lat.toFixed(6)},${lon.toFixed(6)}`);
+    expect(towerStreetShot({ ...row, towerStreet: undefined } as never)).toBeNull();
   }, 120_000);
 
   it('ranks a shot up and leaves the day alone without the list', () => {

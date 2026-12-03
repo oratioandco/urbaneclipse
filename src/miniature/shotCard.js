@@ -313,10 +313,11 @@ export function shotWhat(shot) {
  * sets `--shot-aspect`); `day` a day's name to say before the time in the card's accessible name
  * ("Tomorrow"), for lists of several days; a list whose cards are days apart shows it over the
  * time too, with the class `shotcards-dated` on the cards' container. The caller adds the click,
- * or for `tag: 'a'` the href.
+ * or for `tag: 'a'` the href. `onStreet`, given, makes the "Tower street" badge a tap of its own
+ * (with the shot): the caller stands one on the street spot (dayShots.js `towerStreetShot`).
  * Styles: shotcard.css.
  */
-export function shotCard(shot, verdict = null, { size = 'card', tag = 'button', pixels = FRAME_PIXELS[size] ?? FRAME_PIXELS.card, day = '' } = {}) {
+export function shotCard(shot, verdict = null, { size = 'card', tag = 'button', pixels = FRAME_PIXELS[size] ?? FRAME_PIXELS.card, day = '', onStreet = null } = {}) {
   const card = document.createElement(tag);
   if (tag === 'button') card.type = 'button';
   card.className = `shotcard shotcard--${size}`;
@@ -348,6 +349,18 @@ export function shotCard(shot, verdict = null, { size = 'card', tag = 'button', 
     badge.innerHTML = icon('tower-street', { size: 12 });
     badge.append(size === 'ticket' ? 'Street' : 'Tower street');
     badge.title = `The tower down ${shot.towerStreet.name} too, at ${formatClock(shot.towerStreet.t)}`;
+    if (onStreet) {
+      // A tap inside the card: the badge's own, not the card's. It is not a button of its own,
+      // which a button or a link may not hold; the card's name says where it leads.
+      badge.classList.add('sc-badge--tap');
+      badge.dataset.street = shot.towerStreet.name;
+      badge.title += ': tap to stand there';
+      badge.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onStreet(shot);
+      });
+    }
     said.append(badge);
   }
 

@@ -167,6 +167,8 @@ export function planLink(shot) {
   }
   // Which shot it is, so the planner opens it as its own card would (link.js): it searches for
   // a clear spot and shows the shot's card. `at` and `look` stay, for a planner that finds no such row.
+  // A tower-street spot (dayShots.js `towerStreetShot`) is the spot to stand on, not a start for a search.
+  if (shot.streetSpot && shot.at) query += '&here=1';
   if (shot.kind) query += `&shot=${encodeURIComponent(shotKey(shot)).replace(/%3A/g, ':').replace(/%20/g, '+')}`;
   return `/plan/?${query}`;
 }
