@@ -16,7 +16,7 @@ import { shotCard } from './shotCard.js';
 import { formatClock, weekdayShort } from './time.js';
 import { params } from './config.js';
 import { cloudsAt, cloudsFor, forecastReach, visibilityAt } from './weather.js';
-import { shotVerdict } from './verdict.js';
+import { countdown, shotVerdict } from './verdict.js';
 import { layers, switchedOff } from './chrome.js';
 import { dateDayStart, dateInput, dayStart, setDay, setMinute } from './clock.js';
 import { iconEl } from './icons.js';
@@ -285,30 +285,50 @@ export function renderPlanCards() {
     panel.replaceChildren(cloudy ? Object.assign(document.createElement('p'), { className: 'muted', textContent: text }) : emptyNote(text));
     return;
   }
+  // The cards, as on the home page (the November panel spec, "Home: a grid of shots"): the
+  // next shot wide, with its countdown, then each day's best few as a grid of frames. A tap on a
+  // card flies there; the "Tower street" badge flies to the street spot.
+  const card = (row, from, name, { hero = false } = {}) => {
+    const shot = { ...row, detail: row.detail + noteAt(blocks.find((b) => b.from === from)?.day, from, row.t) };
+    const node = shotCard(shot, row.verdict, { size: 'card', day: name, onStreet: toStreet(row, from), ...(hero ? { pixels: [960, 600] } : {}) });
+    node.addEventListener('click', () => flyTo(row, from));
+    if (hero) {
+      node.classList.add('plan-hero');
+      node.querySelector('.sc-verdict').prepend(Object.assign(document.createElement('em'), { className: 'plan-upnext', textContent: 'Up next' }));
+      const time = node.querySelector('.sc-time');
+      time.textContent = `${name === 'Today' ? '' : `${name} `}${formatClock(row.t)}`;
+      time.append(Object.assign(document.createElement('small'), { className: 'plan-eta', textContent: countdown(row.t, now) }));
+    }
+    return node;
+  };
+  // A henge that stands for others on parallel streets: the others are a tap away, as rows.
+  const others = (row, from, day) => {
+    if (!row.others?.length) return [];
+    const more = Object.assign(document.createElement('button'), { type: 'button', className: 'more-streets', textContent: moreStreets(row) });
+    more.setAttribute('aria-expanded', 'false');
+    const list = Object.assign(document.createElement('div'), { className: 'more-streets-list', hidden: true });
+    more.addEventListener('click', () => {
+      if (!list.childElementCount) list.append(...row.others.map((other) => shotRow({ ...other, detail: other.detail + noteAt(day, from, other.t) }, verdictAt(day, from, other), () => flyTo({ ...other, verdict: verdictAt(day, from, other) }, from), toStreet({ ...other, verdict: verdictAt(day, from, other) }, from))));
+      list.hidden = !list.hidden;
+      more.setAttribute('aria-expanded', String(!list.hidden));
+    });
+    return [more, list];
+  };
+  const hero = next ? card(next.row, next.from, blocks.find((b) => b.from === next.from).name, { hero: true }) : null;
   panel.replaceChildren(
+    ...(hero ? [hero, ...others(next.row, next.from, blocks.find((b) => b.from === next.from).day)] : []),
     ...blocks
       .filter((block) => block.cards)
-      .flatMap(({ from, i, picks, day, name }) => {
-      const heading = Object.assign(document.createElement('div'), { className: 'plan-day', textContent: name });
-      heading.dataset.date = svDate(from);
-      return [
-        heading,
-      ...picks.flatMap((row) => {
-        const item = shotRow({ ...row, detail: row.detail + noteAt(day, from, row.t) }, row.verdict, () => flyTo(row, from), toStreet(row, from));
-        if (!row.others?.length) return [item];
-        // A henge that stands for others on parallel streets: the others are a tap away.
-        const more = Object.assign(document.createElement('button'), { type: 'button', className: 'more-streets', textContent: moreStreets(row) });
-        more.setAttribute('aria-expanded', 'false');
-        const list = Object.assign(document.createElement('div'), { className: 'more-streets-list', hidden: true });
-        more.addEventListener('click', () => {
-          if (!list.childElementCount) list.append(...row.others.map((other) => shotRow({ ...other, detail: other.detail + noteAt(day, from, other.t) }, verdictAt(day, from, other), () => flyTo({ ...other, verdict: verdictAt(day, from, other) }, from), toStreet({ ...other, verdict: verdictAt(day, from, other) }, from))));
-          list.hidden = !list.hidden;
-          more.setAttribute('aria-expanded', String(!list.hidden));
-        });
-        return [item, more, list];
+      .flatMap(({ from, picks, day, name }) => {
+        // The shot "Up next" above is not shown a second time in its day.
+        const shown = picks.filter((row) => row !== next?.row);
+        if (!shown.length) return [];
+        const heading = Object.assign(document.createElement('div'), { className: 'plan-day', textContent: name });
+        heading.dataset.date = svDate(from);
+        const grid = Object.assign(document.createElement('div'), { className: 'plan-grid' });
+        grid.append(...shown.map((row) => card(row, from, name)));
+        return [heading, grid, ...shown.flatMap((row) => others(row, from, day))];
       }),
-      ];
-    }),
     ...filterHint(),
   );
 }

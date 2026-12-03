@@ -43,8 +43,8 @@ One block of markup in `plan.astro` (`.bottom` > `.panel`), three shapes, all in
 
 - **Phone:** a bottom sheet at one of three heights. Peek is one line, the next shot in full
   (`peek.js`, wordings in `shotWords.js`). Under it one bar (`.viewbar`: which view, and for the
-  day view which day) and two views, one timeline at a time: "Next 3 days" (the overview strips of `sparkstrip.js` and each day's best shots,
-  `planmode.js`) and "This day" (the day view, `dayview.js`, which is also the time control,
+  day view which day) and two views, one timeline at a time: "Next 3 days" (the overview strips of `sparkstrip.js`, then the home page's cards: the next
+  shot wide with its countdown, and each day's best shots as a grid, `planmode.js`) and "This day" (the day view, `dayview.js`, which is also the time control,
   and the day's list, `daylist.js`). Half shows the top of the view that is up, full the list
   under it. `sheet.js` does the dragging, snapping, Escape, back button, the drop to peek when
   the map moves, and remembers the height; its rules are pure and live in `sheetHeights.js`.
