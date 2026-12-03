@@ -89,9 +89,12 @@ export function snapMinute(t) {
   return best ? best.t : null;
 }
 
-/** A list row: the shot card at its row size, with the chevron that says it opens. */
-export function shotRow(shot, verdict, onClick) {
-  const item = shotCard(shot, verdict, { size: 'row', onStreet: (row) => openStreetSpot(row, verdict) });
+/**
+ * A list row: the shot card at its row size, with the chevron that says it opens. `onStreet`
+ * is its "Tower street" badge's tap; a list of other days than the planner's brings the day along.
+ */
+export function shotRow(shot, verdict, onClick, onStreet = (row) => openStreetSpot(row, verdict)) {
+  const item = shotCard(shot, verdict, { size: 'row', onStreet });
   item.insertAdjacentHTML('beforeend', icon('chevron-right', { size: 16, className: 'chev' }));
   item.addEventListener('click', onClick);
   return item;

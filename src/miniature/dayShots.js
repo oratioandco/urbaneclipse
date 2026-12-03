@@ -206,14 +206,24 @@ export function collectRows(paths, moments, from, flags = {}, passes = []) {
         });
         // The tower down a street as well: a minute of the pass whose spot stands on a tower
         // street. The spot moves sideways across a street at up to 15 m a minute, so the pass
-        // is walked in 20-second steps; the minute nearest the row's own wins.
+        // is walked in 20-second steps, out from the row's own minute both ways, as long as
+        // the body stays up: the planner's unchecked paths run on through the night, and a
+        // window of them can hold the next days' passes too (3 December 2026: the badge of the
+        // 2:10 PM row opened the planner at 2:11 PM two days on). The nearest minute wins.
         if (towerStreets.length) {
           let best = null;
-          for (let t = first.t; t <= lastPoint.t; t += 20_000) {
-            const spot = spotAt(t);
-            if (spot.sky.alt < 1 || (seesTower && !seesTower(spot.lat, spot.lon))) continue;
-            const street = towerStreetAt(spot.lat, spot.lon, towerStreets);
-            if (street && (!best || Math.abs(t - align) < Math.abs(best.t - align))) best = { street, spot, t };
+          for (const step of [-20_000, 20_000]) {
+            for (let t = align; t >= first.t && t <= lastPoint.t; t += step) {
+              const spot = spotAt(t);
+              if (spot.sky.alt < 1) break;
+              if (best && Math.abs(t - align) >= Math.abs(best.t - align)) break;
+              if (seesTower && !seesTower(spot.lat, spot.lon)) continue;
+              const street = towerStreetAt(spot.lat, spot.lon, towerStreets);
+              if (street) {
+                best = { street, spot, t };
+                break;
+              }
+            }
           }
           if (best) {
             const row = rows[rows.length - 1];

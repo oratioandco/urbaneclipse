@@ -21,7 +21,7 @@ import { layers, switchedOff } from './chrome.js';
 import { dateDayStart, dateInput, dayStart, setDay, setMinute } from './clock.js';
 import { iconEl } from './icons.js';
 import { moonSvg } from './bodies.js';
-import { collectRows, emptyNote, filterHint, openShot, renderDayList, shotRow } from './daylist.js';
+import { collectRows, emptyNote, filterHint, openShot, openStreetSpot, renderDayList, shotRow } from './daylist.js';
 import { computeDayPaths, getViewshed, landmarkShedCount } from './plan.js';
 import { renderPeek } from './peek.js';
 import { onPeek } from './sheet.js';
@@ -254,13 +254,15 @@ export function renderPlanCards() {
     : switchedOff() ? `No shots to show: ${switchedOff()} switched off` : 'Nothing lines up in the next three days';
   renderPeek(next, now, nextSentence);
   if (document.body.dataset.mode !== 'plan') return;
-  const flyTo = (row, from) => {
+  const flyTo = (row, from, open = openShot) => {
     // The flight presets the slider to the shot's minute, on the shot's day: bring the day
     // along first, or setMinute clamps a Tomorrow shot into tonight.
     if (svDate(from) !== dateInput.value) setDay(svDate(from));
     setPanelMode('shoot');
-    openShot(row, row.verdict);
+    open(row, row.verdict);
   };
+  // The "Tower street" badge: the same, from the shot's spot on the tower street.
+  const toStreet = (row, from) => () => flyTo(row, from, openStreetSpot);
   const stripHandlers = {
     onTick: flyTo,
     // A day's name opens that day: its own light, weather and shots, on the day view.
@@ -292,14 +294,14 @@ export function renderPlanCards() {
       return [
         heading,
       ...picks.flatMap((row) => {
-        const item = shotRow({ ...row, detail: row.detail + noteAt(day, from, row.t) }, row.verdict, () => flyTo(row, from));
+        const item = shotRow({ ...row, detail: row.detail + noteAt(day, from, row.t) }, row.verdict, () => flyTo(row, from), toStreet(row, from));
         if (!row.others?.length) return [item];
         // A henge that stands for others on parallel streets: the others are a tap away.
         const more = Object.assign(document.createElement('button'), { type: 'button', className: 'more-streets', textContent: moreStreets(row) });
         more.setAttribute('aria-expanded', 'false');
         const list = Object.assign(document.createElement('div'), { className: 'more-streets-list', hidden: true });
         more.addEventListener('click', () => {
-          if (!list.childElementCount) list.append(...row.others.map((other) => shotRow({ ...other, detail: other.detail + noteAt(day, from, other.t) }, verdictAt(day, from, other), () => flyTo({ ...other, verdict: verdictAt(day, from, other) }, from))));
+          if (!list.childElementCount) list.append(...row.others.map((other) => shotRow({ ...other, detail: other.detail + noteAt(day, from, other.t) }, verdictAt(day, from, other), () => flyTo({ ...other, verdict: verdictAt(day, from, other) }, from), toStreet({ ...other, verdict: verdictAt(day, from, other) }, from))));
           list.hidden = !list.hidden;
           more.setAttribute('aria-expanded', String(!list.hidden));
         });

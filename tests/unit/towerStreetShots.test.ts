@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { decodeViewshed } from '../../src/lib/viewshed';
 import { towerStreetAt, toXY, bearing } from '../../src/lib/towerStreets';
 import { berlinDayStart } from '../../src/miniature/berlinClock.js';
-import { dayShots, setTowerStreets, towerStreetShot, TOWER_STREET_SCORE } from '../../src/miniature/dayShots.js';
+import { collectRows, computeDayPaths, dayShots, setTowerStreets, towerSeenFrom, towerStreetShot, TOWER_STREET_SCORE } from '../../src/miniature/dayShots.js';
 import { planLink } from '../../src/home/grid.js';
 
 const header = JSON.parse(readFileSync('public/viewshed/fernsehturm.json', 'utf8'));
@@ -47,6 +47,18 @@ describe('the tower-street badge', () => {
     expect(link.searchParams.get('here')).toBe('1');
     expect(link.searchParams.get('at')).toBe(`${lat.toFixed(6)},${lon.toFixed(6)}`);
     expect(towerStreetShot({ ...row, towerStreet: undefined } as never)).toBeNull();
+  }, 120_000);
+
+  it('takes the street minute from the row\'s own pass, also on paths unchecked through the night', () => {
+    setTowerStreets(streets);
+    // A row's street minute belongs to its own pass, while the body is up, never another one.
+    const from = berlinDayStart('2026-12-03');
+    // The home page's rows (checked paths), and the planner's (unchecked, plan.js `computeDayPaths(from)`).
+    for (const all of [dayShots(from, { shed }), collectRows(computeDayPaths(from), [], from, { seesTower: towerSeenFrom(shed) })]) {
+      const rows = (all as Row[]).filter((row) => row.towerStreet);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) expect(Math.abs(row.towerStreet.t - row.t)).toBeLessThan(3 * 3_600_000);
+    }
   }, 120_000);
 
   it('ranks a shot up and leaves the day alone without the list', () => {
