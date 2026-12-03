@@ -3,6 +3,7 @@
  * "View from here" button on lines and lit streets.
  */
 import { onlyAsked } from './tips.js';
+import { tapAt } from './tapAt.js';
 import * as THREE from 'three';
 import { sampleBody } from '../lib/bodyPosition.ts';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
@@ -320,13 +321,14 @@ renderer.domElement.addEventListener('pointerleave', () => {
 
 renderer.domElement.addEventListener('pointerup', (event) => {
   if (!press || Math.hypot(event.clientX - press.x, event.clientY - press.y) > 5) return;
-  // A tap on a line or a lit street offers the view from there, as hovering does with a mouse.
-  const viewable = viewableAt(event.clientX, event.clientY);
-  if (event.pointerType !== 'mouse') showViewHere(viewable, event.clientX, event.clientY);
-  else if (!viewable) showViewHere(null);
-  const inside = (t) => event.clientX >= t.x && event.clientX <= t.x + t.w && event.clientY >= t.y && event.clientY <= t.y + t.h;
-  // A path lies under everything else, so it only takes a tap nothing else wants.
-  const hit = app.taps.find((t) => t.kind !== 'path' && inside(t)) ?? app.taps.find((t) => t.kind === 'path' && inside(t));
+  const hit = tapAt(app.taps, event.clientX, event.clientY);
+  // A tap on a line or a lit street offers the view from there, as hovering does with a mouse;
+  // not a tap on something of its own (an hour, a pill, a mark). On a phone the button came up
+  // under the finger at every tap on an hour, and the next tap on the hour beside it landed
+  // on "View from here" and stood one in front of a wall (3 December 2026).
+  // A dot on a path is the line itself: it still offers the view from there.
+  const viewable = hit && !(hit.kind === 'path' && !hit.label) ? null : viewableAt(event.clientX, event.clientY);
+  if (event.pointerType !== 'mouse' || !viewable) showViewHere(viewable, event.clientX, event.clientY);
   if (hit?.kind === 'landmark') app.openLandmarkSpot?.(hit);
   if (hit?.kind === 'towerStreet') openTowerStreet(hit.street);
   if (hit?.kind === 'spot') {

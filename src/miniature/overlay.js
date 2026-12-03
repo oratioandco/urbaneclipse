@@ -562,7 +562,9 @@ function drawHourRays(hourRays, project, night, bottomInset) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, label.x, label.y + 0.5);
-    taps.push({ kind: 'path', x: label.x - width / 2 - 4, y: label.y - 13, w: width + 8, h: 26, body: ray.body, t: ray.t });
+    // A finger's worth of height (36 px) around the 18 px label: neighbours' boxes may
+    // overlap, and the tap goes to the nearest middle (pointer.js `tapAt`).
+    taps.push({ kind: 'path', label: true, x: label.x - width / 2 - 6, y: label.y - 18, w: width + 12, h: 36, body: ray.body, t: ray.t });
   }
   };
 }

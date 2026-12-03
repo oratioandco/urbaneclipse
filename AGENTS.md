@@ -7,7 +7,7 @@
    `docs/HANDOFF-*.md` is always the current one).
 2. Check the machine is set up: `node -v` is 22 (`.nvmrc`; Astro refuses Node 20), `npm ci` done,
    `.env` present (keys `PUBLIC_CESIUM_ION_TOKEN`, `PUBLIC_TILESET_URL`; the user keeps it
-   outside git). Then `npx vitest run` must show 905 passed, 1 skipped, or more.
+   outside git). Then `npx vitest run` must show 908 passed, 1 skipped, or more.
 3. Tell the user in two or three sentences where things stand and which next step you propose,
    then work.
 
