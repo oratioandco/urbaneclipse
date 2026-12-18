@@ -106,7 +106,7 @@ export function assess({ low, mid, high, vis = 24_000, rain = 0, altDeg = null, 
     else if (wet) reason = 'rain likely';
     else if (horizon > 0.5 && horizon > overhead) reason = 'horizon cloud';
     else reason = 'mixed cloud';
-  } else if (!horizonChecked) reason = 'clear here';
+  } else if (!horizonChecked) reason = 'clear overhead';
   else if (Math.max(low, mid, high) < 0.1) reason = 'clear light';
   // Thin high cloud with nothing under it is what catches the colour.
   else if (high >= 0.2 && Math.max(low, mid) < 0.2) reason = 'high cloud';

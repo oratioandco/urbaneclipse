@@ -39,6 +39,65 @@ import '../styles/daily.css';
     </script>
   </head>
   <body>
+    <!-- An extra beside the planner: it says so in one line and points there (issue #7). -->
+    <div class="map-extra" role="note">
+      <span>The earlier flat map: a day’s shots on a plain street map.</span>
+      <a href="/plan/" data-plan-link>Open the planner</a>
+    </div>
     <DailyApp client:only="react" />
+    <script is:inline>
+      // The planner opens on the day this map shows, when the address names one (#/day=…).
+      (function () {
+        function sync() {
+          var day = /(?:^|[#/&?])day=(\d{4}-\d{2}-\d{2})/.exec(location.hash);
+          var href = day ? '/plan/?date=' + day[1] : '/plan/';
+          document.querySelectorAll('[data-plan-link]').forEach(function (a) { a.href = href; });
+        }
+        sync();
+        window.addEventListener('hashchange', sync);
+      })();
+    </script>
   </body>
 </html>
+
+<style is:global>
+  /* The planner's paper and ink pill (src/miniature/miniature.css), as on /classic. */
+  .map-extra {
+    position: fixed;
+    z-index: 2000;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    padding: 0 8px 0 16px;
+    padding-top: env(safe-area-inset-top);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #fffdf9;
+    border-bottom: 1px solid rgba(40, 34, 24, 0.14);
+    color: #6f6a62;
+    font: 600 13px/1.25 ui-sans-serif, system-ui, sans-serif;
+  }
+  .map-extra span {
+    min-width: 0;
+  }
+  .map-extra a {
+    flex: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #24221f;
+    color: #fffdf9;
+    text-decoration: none;
+  }
+  .ue-app {
+    top: calc(44px + env(safe-area-inset-top));
+  }
+  @media (max-width: 480px) {
+    .map-extra {
+      justify-content: space-between;
+      font-size: 12px;
+    }
+  }
+</style>
