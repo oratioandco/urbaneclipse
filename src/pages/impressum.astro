@@ -1,0 +1,30 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { OPERATOR, CONTACT_EMAIL } from '../lib/contact';
+---
+
+<Legal title="Impressum" description="Impressum von Urban Eclipse.">
+  <h1>Impressum</h1>
+  <p class="meta">Angaben nach § 5 DDG</p>
+  <address>
+    {OPERATOR.name}<br />
+    {OPERATOR.street}<br />
+    {OPERATOR.city}<br />
+    {OPERATOR.country.de}
+  </address>
+
+  <h2>Kontakt</h2>
+  <p>E-Mail: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p>{OPERATOR.person}, Anschrift wie oben.</p>
+
+  <h2>Hinweis zu den Zeiten</h2>
+  <p>Urban Eclipse berechnet Zeiten und Standorte aus den Positionen von Sonne und Mond, den Gebäudedaten des Geoportals Berlin und der Wettervorhersage von Open-Meteo. Wir prüfen die Berechnungen sorgfältig, übernehmen aber keine Gewähr dafür, dass eine Aufnahme gelingt. Ob ein Standort frei zugänglich ist und ob Sie dort fotografieren oder eine Drohne fliegen dürfen, prüfen Sie bitte selbst.</p>
+
+  <section class="en" id="en" lang="en">
+    <h2>Legal notice</h2>
+    <p>{OPERATOR.name}, {OPERATOR.street}, {OPERATOR.city}, {OPERATOR.country.en}. Email: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. Responsible for content: {OPERATOR.person}, address as above.</p>
+    <p>Urban Eclipse works out times and places from the orbits of the sun and moon, building data from Geoportal Berlin and Open-Meteo's forecast. We check the maths carefully but can't promise a shot will work. Whether a spot is open to the public, and whether you may take photos or fly a drone there, is yours to check.</p>
+  </section>
+</Legal>

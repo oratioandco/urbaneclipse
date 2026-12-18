@@ -12,10 +12,10 @@ export type Lang = 'en' | 'de';
 /** The live site, for `hreflang` and canonical links. */
 export const SITE = 'https://urbaneclipse.oratio.co';
 
-/** Where the legal pages are. Tobias's own site holds the Impressum (issue #6). */
+/** The site's legal pages (German first, with a short English part): src/pages/impressum.astro, datenschutz.astro. */
 export const LEGAL = {
-  impressum: 'https://treppmann.de/impressum',
-  datenschutz: 'https://treppmann.de/datenschutz',
+  impressum: '/impressum/',
+  datenschutz: '/datenschutz/',
 };
 
 interface Shot {
