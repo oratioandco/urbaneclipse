@@ -10,6 +10,7 @@
 import { shotKey, withoutContinued } from '../miniature/dayShots.js';
 import { berlinDayStart, wallMinutesOf } from '../miniature/berlinClock.js';
 import { dayPicks } from '../miniature/spectacle.js';
+import { WORDS, langOf, weekdayName } from './words.js';
 
 export const DAYS = 3;
 
@@ -46,14 +47,15 @@ export function parseNow(search) {
   return Number.isFinite(t) ? t : null;
 }
 
-/** Today, tomorrow and the day after on the Berlin calendar: date, bounds, and its names. */
-export function threeDays(now) {
+/** Today, tomorrow and the day after on the Berlin calendar: date, bounds, and its names in `lang`. */
+export function threeDays(now, lang = 'en') {
+  const w = WORDS[langOf(lang)];
   const today = berlinDate(now);
   return Array.from({ length: DAYS }, (_, i) => {
     const date = addDays(today, i);
     const from = berlinDayStart(date);
-    const weekday = new Date(from + 43_200_000).toLocaleDateString('en-GB', { timeZone: ZONE, weekday: 'long' });
-    return { i, date, from, to: berlinDayStart(addDays(date, 1)), weekday, name: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : weekday };
+    const weekday = weekdayName(from, lang);
+    return { i, date, from, to: berlinDayStart(addDays(date, 1)), weekday, name: i === 0 ? w.today : i === 1 ? w.tomorrow : weekday };
   });
 }
 
@@ -97,8 +99,6 @@ export function nextWorth(groups) {
   );
 }
 
-/** Words joined as a list: "rain likely", "rain likely and overcast", "fog, haze and overcast". */
-const listed = (words) => (words.length < 3 ? words.join(' and ') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
 
 /** Why a day's skipped shots are skipped, each reason once, the commonest first. */
 export function skipReasons(group) {
@@ -107,48 +107,52 @@ export function skipReasons(group) {
   return [...tally].sort((a, b) => b[1] - a[1]).map(([reason]) => reason);
 }
 
+/** Why skipped, as words joined into a list in `lang`: "rain likely and overcast". */
+const whyOf = (reasons, w) => w.reasons(reasons.map(w.reason));
+
 /** A day's heading, small print: "2 go · 1 maybe · 3 skipped". */
-export function countsLine(group) {
+export function countsLine(group, lang = 'en') {
   const { go, maybe, skipped, unrated } = group.counts;
-  const parts = [[go, 'go'], [maybe, 'maybe'], [unrated, unrated === 1 ? 'shot, no forecast' : 'shots, no forecast'], [skipped, 'skipped']];
-  return parts.filter(([n]) => n).map(([n, word]) => `${n} ${word}`).join(' · ');
+  const c = WORDS[langOf(lang)].counts;
+  const parts = [[go, c.go], [maybe, c.maybe], [unrated, c.unrated], [skipped, c.skipped]];
+  return parts.filter(([n]) => n).map(([n, word]) => `${n} ${word(n)}`).join(' · ');
 }
 
 /**
  * What a day says beside or in place of its cards, or null when every shot is shown:
  * `{ text, hidden }`, `hidden` the number of skipped shots a tap would show.
  */
-export function dayLine(group, showSkipped = false) {
-  if (!group.all.length) {
-    const text = group.lined ? `No shots left ${group.i === 0 ? 'today' : 'on this day'}.` : 'Nothing lines up on this day.';
-    return { text, hidden: 0 };
-  }
+export function dayLine(group, showSkipped = false, lang = 'en') {
+  const w = WORDS[langOf(lang)];
+  if (!group.all.length) return { text: group.lined ? w.noneLeft(group.i === 0) : w.noneLined, hidden: 0 };
   if (showSkipped || !group.skipped.length) return null;
-  const why = listed(skipReasons(group));
+  const why = whyOf(skipReasons(group), w);
   const hidden = group.skipped.length;
-  if (!group.worth.length) return { text: `Nothing worth shooting${why ? `: ${why}` : ''}.`, hidden };
-  return { text: `${hidden} more hidden${why ? `: ${why}` : ''}.`, hidden };
+  if (!group.worth.length) return { text: w.nothingWorth(why), hidden };
+  return { text: w.moreHidden(hidden, why), hidden };
 }
 
 /**
  * The answer to "is anything worth shooting in the next three days?", in a sentence.
  * `forecast` is 'ok', 'loading' or 'failed' for the three days together.
  */
-export function answer(groups, forecast = 'ok') {
+export function answer(groups, forecast = 'ok', lang = 'en') {
+  const w = WORDS[langOf(lang)];
+  const a = w.answer;
   const total = groups.reduce((sum, g) => sum + g.all.length, 0);
-  if (!total) return 'Nothing lines up in the next three days.';
-  if (forecast === 'loading') return `${total} ${total === 1 ? 'shot lines' : 'shots line'} up in the next three days. Checking the forecast…`;
+  if (!total) return a.none;
+  if (forecast === 'loading') return `${a.lined(total)} ${a.loading}`;
   const rated = groups.reduce((sum, g) => sum + g.counts.go + g.counts.maybe + g.counts.skipped, 0);
-  if (!rated) return `${total} ${total === 1 ? 'shot lines' : 'shots line'} up in the next three days. No forecast, so no verdict.`;
+  if (!rated) return `${a.lined(total)} ${a.unrated}`;
   const go = groups.reduce((sum, g) => sum + g.counts.go, 0);
   const maybe = groups.reduce((sum, g) => sum + g.counts.maybe, 0);
   if (!go && !maybe) {
-    const why = listed(skipReasons({ skipped: groups.flatMap((g) => g.skipped) }).slice(0, 3));
-    return `Nothing worth shooting in the next three days${why ? `: ${why}` : ''}.`;
+    const why = whyOf(skipReasons({ skipped: groups.flatMap((g) => g.skipped) }).slice(0, 3), w);
+    return a.nothingWorth(why);
   }
-  const days = groups.filter((g) => g.counts.go + g.counts.maybe > 0).map((g) => (g.i < 2 ? g.name.toLowerCase() : `on ${g.name}`));
-  const what = [go ? `${go} go` : '', maybe ? `${maybe} maybe` : ''].filter(Boolean).join(', ');
-  return `Yes: ${what}, ${days.length === DAYS ? 'on all three days' : listed(days)}.`;
+  const days = groups.filter((g) => g.counts.go + g.counts.maybe > 0).map(a.day);
+  const what = [go ? `${go} ${w.counts.go(go)}` : '', maybe ? `${maybe} ${w.counts.maybe(maybe)}` : ''].filter(Boolean).join(', ');
+  return a.yes(what, days.length === DAYS ? a.allDays : w.listed(days));
 }
 
 /**
