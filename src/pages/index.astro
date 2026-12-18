@@ -3,6 +3,7 @@
 // is for, the shots it finds, and how to use it. The planner itself is at /plan/. Clips and stills in public/media come from the planner
 // (scripts/miniature/record_clips.mjs), not from photographs.
 import '../home/home.css';
+import { CONTACT_EMAIL } from '../lib/contact';
 
 const SHOTS = [
   {
@@ -187,7 +188,7 @@ const FEATURES = [
 
     <footer class="footer">
       <p>Buildings and terrain: Geoportal Berlin · Map data © OpenStreetMap contributors · Weather: <a href="https://open-meteo.com/">Open-Meteo</a> · Lunar surface: NASA’s Scientific Visualization Studio</p>
-      <p><a href="/map/">The earlier flat map</a> · <a href="/impressum/">Impressum</a> · <a href="/datenschutz/">Datenschutz</a></p>
+      <p><a href="/map/">The earlier flat map</a> · <a href={`mailto:${CONTACT_EMAIL}?subject=Urban%20Eclipse%20feedback`}>Feedback</a> · <a href="/impressum/">Impressum</a> · <a href="/datenschutz/">Datenschutz</a></p>
     </footer>
 
     <script>
