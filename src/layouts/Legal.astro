@@ -1,0 +1,54 @@
+---
+// Plain pages for the Impressum and the privacy notice: German first, then a short English
+// version on the same page. Same paper and ink as the home page; light by Berlin's day and
+// dark by its night is not worth a script here, so it follows the device.
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#111013" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <title>{title} · Urban Eclipse</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="/"><img src="/brand/mark-64.png" width="28" height="28" alt="" />Urban Eclipse</a>
+      <a class="lang" href="#en" hreflang="en">English</a>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <a href="/plan/">Planner</a> · <a href="/impressum/">Impressum</a> · <a href="/datenschutz/">Datenschutz</a>
+    </footer>
+    <style is:global>
+      :root { --bg: #f6f3ee; --ink: #24221f; --muted: #6f6a62; --line: #e2ddd4; --accent: #b85f1c; color-scheme: light dark; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #0e1120; --ink: #ece8df; --muted: #a7a7b4; --line: #2b3050; --accent: #f0a060; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+      .bar, main, footer { max-width: 720px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+      .bar { display: flex; align-items: center; justify-content: space-between; padding-top: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); text-decoration: none; }
+      .lang { font-size: 14px; }
+      main { padding-top: 28px; padding-bottom: 40px; }
+      h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; }
+      h2 { font-size: 19px; margin: 32px 0 8px; }
+      h3 { font-size: 16px; margin: 22px 0 4px; }
+      p, ul { margin: 0 0 12px; }
+      ul { padding-left: 20px; }
+      .meta { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+      .en { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+      a { color: var(--accent); }
+      address { font-style: normal; }
+      footer { padding-top: 20px; padding-bottom: max(32px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    </style>
+  </body>
+</html>

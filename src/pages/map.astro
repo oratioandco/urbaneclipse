@@ -40,10 +40,13 @@ import '../styles/daily.css';
   </head>
   <body>
     <!-- An extra beside the planner: it says so in one line and points there (issue #7). -->
-    <div class="map-extra" role="note">
-      <span>The earlier flat map: a day’s shots on a plain street map.</span>
-      <a href="/plan/" data-plan-link>Open the planner</a>
-    </div>
+    <header class="map-extra">
+      <div class="map-extra-text">
+        <span>The earlier flat map: a day’s shots on a plain street map.</span>
+        <nav class="legal-links" aria-label="Legal"><a href="/impressum/">Impressum</a> · <a href="/datenschutz/">Datenschutz</a></nav>
+      </div>
+      <a class="map-extra-go" href="/plan/" data-plan-link>Open the planner</a>
+    </header>
     <DailyApp client:only="react" />
     <script is:inline>
       // The planner opens on the day this map shows, when the address names one (#/day=…).
@@ -68,7 +71,7 @@ import '../styles/daily.css';
     top: 0;
     left: 0;
     right: 0;
-    height: 44px;
+    height: 52px;
     padding: 0 8px 0 16px;
     padding-top: env(safe-area-inset-top);
     display: flex;
@@ -80,10 +83,19 @@ import '../styles/daily.css';
     color: #6f6a62;
     font: 600 13px/1.25 ui-sans-serif, system-ui, sans-serif;
   }
-  .map-extra span {
+  .map-extra-text {
     min-width: 0;
+    display: grid;
+    gap: 1px;
   }
-  .map-extra a {
+  .legal-links {
+    font-weight: 400;
+    font-size: 11px;
+  }
+  .legal-links a {
+    color: inherit;
+  }
+  .map-extra-go {
     flex: none;
     padding: 6px 12px;
     border-radius: 999px;
@@ -92,7 +104,7 @@ import '../styles/daily.css';
     text-decoration: none;
   }
   .ue-app {
-    top: calc(44px + env(safe-area-inset-top));
+    top: calc(52px + env(safe-area-inset-top));
   }
   @media (max-width: 480px) {
     .map-extra {
