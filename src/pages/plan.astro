@@ -92,6 +92,13 @@ import '../miniature/miniature.css';
     <dialog id="intro" class="intro surface" aria-labelledby="intro-title">
       <h2 id="intro-title" tabindex="-1" autofocus>Line up the sun and moon with Berlin</h2>
       <p class="muted">A planner for photographers: where to stand, and when, for the shots below. Each one shows a real moment; tap it to stand right there.</p>
+      <ol class="intro-five" aria-label="Five things you can do here">
+        <li><b>See what is worth shooting soon.</b> <span>The next three days’ shots, each marked Go, Maybe or Skip from the forecast, with the reason.</span></li>
+        <li><b>See what a day’s light will do.</b> <span>Pick a day and drag its timeline: the sun, the moon, the clouds and every shot of that day.</span></li>
+        <li><b>Find where to stand.</b> <span><em class="sun">Tower lines</em> on the map: stand on one and the sun or moon is behind the TV tower at that hour. <em class="street">Glowing streets</em> are lined up with it.</span></li>
+        <li><b>See the photo from that spot.</b> <span>Tap a shot or choose “View from here” to look through your camera and lens, walk, or rise like a drone to 120 m.</span></li>
+        <li><b>Get there on time.</b> <span>“Go there” gives directions, a calendar reminder and a link to this exact view. Under “More”, “Dates” lists the other days it lines up from the same spot.</span></li>
+      </ol>
       <canvas id="intro-logo" width="960" height="540" aria-hidden="true"></canvas>
       <div class="intro-shots">
         <a class="intro-shot" href="/plan/?date=2027-06-10&time=1264&at=52.492250,13.471850&look=307,2.6&lens=400&cam=ff">
@@ -115,11 +122,6 @@ import '../miniature/miniature.css';
           <span>Stand anywhere with your camera and lens, walk, or rise to 120 m.</span>
         </a>
       </div>
-      <ol>
-        <li><b>Pick a day.</b> <span>The panel shows its light, its weather and its shots on one timeline; drag it to move the sun. Each shot says Go, Maybe or Skip, and why.</span></li>
-        <li><b>Read the map.</b> <span><em class="sun">Tower lines</em>: stand on one and the sun or moon is behind the tower at that hour. <em class="street">Glowing streets</em> are lined up now. Switch on <em>Tower streets</em> under layers for streets with the tower down the middle.</span></li>
-        <li><b>Stand there.</b> <span>Drag the photographer onto the map, or choose “View from here” on a line. Then see dates, timing and directions.</span></li>
-      </ol>
       <div class="intro-actions">
         <button id="intro-start" class="chip" type="button">Start planning</button>
         <span class="muted">Open this again with <b>?</b> &middot; <a href="/">About</a> &middot; <a href="/impressum/">Impressum</a> &middot; <a href="/datenschutz/">Datenschutz</a></span>
