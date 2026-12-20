@@ -370,6 +370,10 @@ def encode(state: np.ndarray, target_lat: float, target_lon: float, name: str = 
     # measured by scripts/adversarial/rows.mjs --mask and applied when the viewshed is loaded.
     if (OUT / f"{name}-scene.json").exists():
         header["sceneMask"] = f"{name}-scene.json"
+    # Open water, where nobody can stand: scripts/build_water.py, on this grid (run it again when
+    # the grid changes).
+    if name == "fernsehturm" and (OUT / "water.bin").exists():
+        header["water"] = "water.bin"
     if name == "fernsehturm" and (OUT / "trees-in-the-way.json").exists():
         header["treeSpots"] = "trees-in-the-way.json"
     if spec["sky"]:

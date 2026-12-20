@@ -167,6 +167,17 @@ describe('compassPoint', () => {
 });
 
 describe('applyView', () => {
+  it('says where water, not a building, is why one cannot stand there', () => {
+    const path = computeDayPath({ body: 'sun', start: new Date('2026-12-21T00:00:00+01:00'), end: new Date('2026-12-22T00:00:00+01:00'), landmark: FERNSEHTURM });
+    const lons = path.segments.flat().map((p) => p.lon);
+    const mid = (Math.min(...lons) + Math.max(...lons)) / 2;
+    const points = applyView(path, () => true, (_lat, lon) => lon > mid).segments.flat();
+    expect(points.some((p) => p.water)).toBe(true);
+    expect(points.some((p) => p.clear)).toBe(true);
+    for (const p of points) expect(p.clear).toBe(!(p.lon > mid));
+    for (const p of points) expect(p.water === true).toBe(p.lon > mid);
+  });
+
   const path = pathFor('2026-11-04', 'sun');
   const midLat = path.segments[0][Math.floor(path.segments[0].length / 2)].lat;
 
