@@ -15,7 +15,7 @@ const directions = document.getElementById('directions');
 const toastBox = document.getElementById('toast');
 const copyLabel = document.getElementById('copylink-label');
 /** Apple devices get Apple Maps; everything else Google Maps. */
-const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+const apple = /Mac|iPhone|iPad|iPod/.test(`${navigator.platform} ${navigator.userAgent}`);
 const canShare = typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
 /** How early to be there: time to find the spot and set up. */
 const EARLY_MIN = 20;
@@ -144,6 +144,7 @@ document.getElementById('calendar').addEventListener('click', () => {
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  // Safari on a phone asks first, and reads the file only once one has answered.
+  setTimeout(() => URL.revokeObjectURL(link.href), 120_000);
   toast('Calendar file ready: open it to add the date');
 });
