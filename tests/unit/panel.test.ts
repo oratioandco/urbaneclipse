@@ -143,7 +143,7 @@ describe('verdicts in words', () => {
     expect(verdict({ ...clear, altDeg: 20, horizonLow: 0.8 }).label).toBe('Go · clear light');
     // Low, and the forecast does not look that way: graded on Berlin, and it says so.
     const unknown = verdict({ ...clear, altDeg: 2, horizonLow: null });
-    expect(unknown).toMatchObject({ grade: 'good', reason: 'clear here', horizonChecked: false });
+    expect(unknown).toMatchObject({ grade: 'good', reason: 'horizon unchecked', horizonChecked: false });
     expect(verdictNote(unknown)).toMatch(/horizon/);
   });
   it('compares the haze with the distance of the shot', () => {

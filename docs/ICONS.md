@@ -95,7 +95,7 @@ would rather not repeat paths.
 | Back to the map | `map` |
 | View from here (eye level) | `eye` |
 | Re-aim at the shot | `aim` |
-| The photographer, stand here | `camera` |
+| The photographer, stand here | `stand` (a person on a marked spot; `camera` read as "take a picture") |
 | Lens and focal length | `lens` |
 | Lines at thirds | `thirds` |
 | Drone view, on foot, lift off | `drone`, `walk`, `takeoff` |
@@ -211,7 +211,7 @@ The tooltip names the thing in two or three words; the accessible name says what
 | layers | `#layers` (32) | `layers` | Map layers | Map layers: choose what the map shows |
 | tilt-flat | `#tilt` (33) | text | Flat view | Switch to the flat view from above |
 | tilt-angled | `#tilt` (33) | text | Angled view | Switch to the angled view |
-| photographer | `#photographer` (34) | `camera` | Stand here | Stand here: drag onto the map, or tap to stand in the middle |
+| photographer | `#photographer` (34) | `stand` | Stand here | Stand here: drag onto the map, or tap to stand in the middle |
 | back | `#back` (121) | `arrow-left` | Back to the map | Back to the map |
 | takeoff | `#takeoff` (122) | `drone` | Drone view | Take off: see this spot from a drone, up to 120 metres |
 | land | `#takeoff` (122) | `walk` | Back on foot | Land: return to eye level on foot |
@@ -288,7 +288,7 @@ Found in `src/pages/plan.astro`, `src/miniature/*.js` and `src/miniature/miniatu
 | `#layers` | 3 layers, 1.7 stroke | map layers | `layers` |
 | `#layers.clouds-heavy::after` | white dot | heavy cloud today | keep the dot only with a text equivalent in the button's label ("Layers, heavy cloud today") |
 | `#tilt` | text `2D` / `3D` | flat or angled view | keep as text: it is a word, not a picture |
-| `#photographer` | filled figure with camera | drag to stand there | `camera` (the map marker is already a camera badge) |
+| `#photographer` | filled figure with camera | drag to stand there | `stand` since 2026-12-20 (first `camera`, which read as "take a picture") |
 | layer row: tower | tower and orange line | layer: tower alignments | `tower-line` |
 | layer row: landmarks | a gate with its figure and the same line | layer: landmark alignments | `landmark-line` |
 | layer row: streets | two lines and a yellow bar | layer: street henges | `henge` |

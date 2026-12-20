@@ -69,7 +69,9 @@ export const ICONS = {
   map: { d: 'M3.5 6.5L9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2z', soft: 'M9 4.5v13M15 6.5v13', use: 'Back to the map' },
   eye: { d: `M2.5 12c2.3-4.2 5.5-6.3 9.5-6.3s7.2 2.1 9.5 6.3c-2.3 4.2-5.5 6.3-9.5 6.3S4.8 16.2 2.5 12z${c(12, 12, 2.75)}`, use: 'View from here: the eye-level preview' },
   aim: { d: `${c(12, 12, 5.75)}M12 2.5v3.75M12 17.75v3.75M2.5 12h3.75M17.75 12h3.75`, dots: dot(12, 12), use: 'Re-aim the camera at the shot' },
-  camera: { d: `M4.25 8.25H7.5l1.4-2.5h6.2l1.4 2.5h3.25a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4.25a1.5 1.5 0 0 1-1.5-1.5v-8a1.5 1.5 0 0 1 1.5-1.5z${c(12, 13.5, 3.25)}`, mass: c(12, 13.5, 3.25), use: 'The photographer: stand here' },
+  camera: { d: `M4.25 8.25H7.5l1.4-2.5h6.2l1.4 2.5h3.25a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4.25a1.5 1.5 0 0 1-1.5-1.5v-8a1.5 1.5 0 0 1 1.5-1.5z${c(12, 13.5, 3.25)}`, mass: c(12, 13.5, 3.25), use: 'A camera: taking the picture' },
+  // A person on a marked spot: where one stands. A camera here read as "take a picture".
+  stand: { d: `${c(12, 4.6, 2.1)}M8.5 14v-2.5a3 3 0 0 1 3-3h1a3 3 0 0 1 3 3V14M10.25 12.5V18.5M13.75 12.5V18.5`, soft: 'M7.2 16.1c-2.3.5-3.95 1.4-3.95 2.5 0 1.6 3.9 2.65 8.75 2.65s8.75-1.05 8.75-2.65c0-1.1-1.65-2-3.95-2.5', use: 'The photographer: stand here' },
   lens: { d: RING + c(12, 12, 3.75), mass: c(12, 12, 3.75), soft: 'M7.3 9.6a5.3 5.3 0 0 1 2.3-2.3', use: 'Lens and focal length' },
   thirds: { d: rr(3, 5.25, 18, 13.5, 2.75), soft: 'M9 5.25v13.5M15 5.25v13.5M3 9.75h18M3 14.25h18', use: 'Lines at thirds' },
   drone: { d: `M2.25 5.75H10M14 5.75h7.75M6 5.75v4.75M18 5.75v4.75M6 10.5h2M16 10.5h2${rr(8, 7.75, 8, 6.5, 2.5)}${c(12, 18.5, 2.4)}`, mass: rr(8, 7.75, 8, 6.5, 2.5), dots: dot(12, 18.5), use: 'Drone view: fly above the spot' },

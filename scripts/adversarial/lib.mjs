@@ -43,14 +43,16 @@ const fixedPoint = {
 };
 
 let browser;
-export async function open({ size = 'desktop', scheme = 'light', forecast = 'live', timezone, reducedMotion, slowMs = 8000, geolocation, locale, gpu = process.env.GPU !== '0' } = {}) {
+/** Another browser than Chrome (phone.mjs: WebKit). Call it before `open`. */
+export const use = (other) => (browser = other);
+export async function open({ size = 'desktop', device = SIZES[size], scheme = 'light', forecast = 'live', timezone, reducedMotion, slowMs = 8000, geolocation, locale, gpu = process.env.GPU !== '0' } = {}) {
   browser ??= await chromium.launch({
     channel: 'chrome',
     headless: true,
     args: gpu ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   });
   const context = await browser.newContext({
-    ...SIZES[size],
+    ...device,
     colorScheme: scheme,
     ...(timezone ? { timezoneId: timezone } : {}),
     ...(reducedMotion ? { reducedMotion: 'reduce' } : {}),
@@ -101,6 +103,6 @@ export async function plan(page, query = '', { wait = 1500 } = {}) {
   await page.waitForTimeout(wait);
 }
 
-export const shot = (page, name, opts = {}) => page.screenshot({ path: join(OUT, `${name}.png`), ...opts });
+export const shot = (page, name, opts = {}) => page.screenshot({ path: join(OUT, `${name}.png`), timeout: 180_000, ...opts });
 export const close = () => browser?.close();
 export const save = (name, data) => writeFileSync(join(OUT, name), typeof data === 'string' ? data : JSON.stringify(data, null, 2));

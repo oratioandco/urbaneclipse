@@ -27,7 +27,7 @@ export const DE_REASON = {
   overcast: 'bedeckt',
   hazy: 'diesig',
   'mixed cloud': 'wechselnd bewölkt',
-  'clear here': 'über der Stadt klar',
+  'horizon unchecked': 'Horizont ungewiss',
   'clear light': 'klare Sicht',
   'high cloud': 'hohe Schleierwolken',
   'light cloud': 'leicht bewölkt',
