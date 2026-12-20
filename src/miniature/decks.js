@@ -20,6 +20,23 @@ export const DECK_REACH_M = 700; // how far a deck may run before the street is 
 export const deckStep = (d) => Math.min(2.5, 1.2 + 0.04 * d);
 
 /**
+ * Remembers which places are decks, as asking walks the street and is not cheap. A yes is kept.
+ * A no holds only for the buildings it was read from (`epoch`, which counts their changes):
+ * asked before the bridge's tile was there, it is asked again once it is.
+ */
+export function deckMemory(limit = 4000) {
+  const known = new Map();
+  return (key, epoch, ask) => {
+    const before = known.get(key);
+    if (before && (before.deck || before.epoch === epoch)) return before.deck;
+    if (known.size > limit) known.clear();
+    const deck = ask();
+    known.set(key, { deck, epoch });
+    return deck;
+  };
+}
+
+/**
  * The top of a bridge deck at (x, z), or null where the point is on plain ground, on a
  * building, or under something.
  * @param h.roofAt     (x, z) => the highest built surface over the point, -Infinity on open ground

@@ -9,6 +9,10 @@
  * real one ('live'), a fixed partly cloudy day ('fixed'), a failure ('fail', '500'), or the fixed
  * one after a delay ('slow'). Chrome draws with the machine's GPU (Metal); GPU=0 uses the software
  * rasteriser, which is five times slower and draws the eye-level sky differently.
+ *
+ * CPU=4 slows the page's processor four times. NET=8 holds the city's files back as a line of
+ * 8 Mbit/s with 150 ms to the server would (they are answered from disk, which Chrome's own
+ * network throttling does not slow).
  */
 import { chromium } from '@playwright/test';
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -18,6 +22,8 @@ export const BASE = process.env.BASE ?? 'http://localhost:4471';
 export const OUT = process.env.OUT ?? 'adversarial-renders';
 export const CITY = process.env.CITY ?? 'https://urbaneclipse.oratio.co';
 export const CACHE = process.env.CACHE ?? '.perf-city-cache';
+const CPU = Number(process.env.CPU) || 1;
+const NET = Number(process.env.NET) || 0;
 mkdirSync(OUT, { recursive: true });
 mkdirSync(CACHE, { recursive: true });
 
@@ -58,12 +64,20 @@ export async function open({ size = 'desktop', scheme = 'light', forecast = 'liv
     ...(locale ? { locale } : {}),
   });
   const page = await context.newPage();
+  if (CPU > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
   const log = [];
   page.on('pageerror', (e) => log.push({ type: 'pageerror', text: String(e) }));
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && log.push({ type: m.type(), text: m.text(), url: m.location()?.url }));
   page.on('requestfailed', (r) => log.push({ type: 'requestfailed', text: `${r.url()} ${r.failure()?.errorText}` }));
   page.on('response', (r) => r.status() >= 400 && log.push({ type: 'http', text: `${r.status()} ${r.url()}` }));
 
+  // One line for all files: each waits for the ones before it, and then for its own bytes.
+  let lineFree = 0;
+  const overTheLine = async (bytes) => {
+    if (!NET) return;
+    lineFree = Math.max(lineFree, performance.now()) + (bytes * 8) / (NET * 1000);
+    await new Promise((r) => setTimeout(r, lineFree - performance.now() + 150));
+  };
   await context.route('**/city/**', async (route) => {
     const url = new URL(route.request().url());
     const name = url.pathname.split('/').pop();
@@ -73,7 +87,9 @@ export async function open({ size = 'desktop', scheme = 'light', forecast = 'liv
       if (!response.ok) return route.fulfill({ status: response.status, body: '' });
       writeFileSync(file, Buffer.from(await response.arrayBuffer()));
     }
-    await route.fulfill({ status: 200, body: readFileSync(file), contentType: name.endsWith('.json') ? 'application/json' : 'application/octet-stream' });
+    const body = readFileSync(file);
+    await overTheLine(body.length);
+    await route.fulfill({ status: 200, body, contentType: name.endsWith('.json') ? 'application/json' : 'application/octet-stream' });
   });
   const forecastCalls = [];
   if (forecast !== 'live') {
