@@ -24,7 +24,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { decodeStreets } from '../../src/lib/streets';
-import { applySceneMask, decodeViewshed, treeTest } from '../../src/lib/viewshed';
+import { applySceneMask, applyWater, decodeViewshed, treeTest } from '../../src/lib/viewshed';
 import { berlinDayStart } from '../../src/miniature/berlinClock.js';
 import { dayShots } from '../../src/miniature/dayShots.js';
 import { sceneFromLatLon } from '../../src/miniature/eye.js';
@@ -34,6 +34,7 @@ it('crawl', async () => {
   const { open, plan, close } = await import('./lib.mjs');
   const header = JSON.parse(readFileSync('public/viewshed/fernsehturm.json', 'utf8'));
   const packed = new Uint8Array(readFileSync(`public/viewshed/${header.binary}`));
+  const water = new Uint8Array(readFileSync(`public/viewshed/${header.water}`));
   // Each street with its two ends in the scene's metres, as the planner holds them (main.js).
   const FT = { lat: 52.520815, lon: 13.409419 };
   const views = decodeStreets(JSON.parse(readFileSync('public/streets/berlin.json', 'utf8'))).map((view: any) => ({ ...view, a: sceneFromLatLon(view.from.lat, view.from.lon, FT.lat, FT.lon), b: sceneFromLatLon(view.to.lat, view.to.lon, FT.lat, FT.lon) }));
@@ -65,6 +66,8 @@ it('crawl', async () => {
 
   const { page } = await open({ size: 'desktop', forecast: 'fixed' });
   await plan(page, 'view=day&date=2027-03-04', { wait: 4000 });
+  // The trees come after the city; asked before them, every spot would read as clear of trees.
+  await page.waitForFunction(async () => (await (window as any).__mini.shotShareAt({ body: 'sun', kind: 'tower', where: 'sphere', t: 1_798_000_000_000 }, [52.5, 13.45])).trees !== null, null, { timeout: 300_000, polling: 2000 });
   type Verdict = { ok: boolean; clear: boolean; treed: boolean; leaf: boolean; bare: boolean };
   const cache = new Map<string, Verdict>();
   const keyOf = (c: any) => `${c.where}|${c.body}|${c.at[0].toFixed(6)},${c.at[1].toFixed(6)}|${c.t}`;
@@ -101,7 +104,7 @@ it('crawl', async () => {
   };
 
   for (let round = 1; round <= 40; round++) {
-    const view: any = applySceneMask(decodeViewshed(header, packed), lists.mask as any);
+    const view: any = applySceneMask(applyWater(decodeViewshed(header, packed), water), lists.mask as any);
     view.treesAt = treeTest(lists.leaf as any, lists.bare as any);
     const rows: any[] = [];
     const streetRows: any[] = [];

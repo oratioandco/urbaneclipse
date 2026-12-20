@@ -47,6 +47,8 @@ export interface PathPoint {
   coveredFraction: number;
   /** False when buildings hide the landmark from here. Unset until checked. */
   clear?: boolean;
+  /** True where the landmark is in view but the place is open water (`clear` is false there). */
+  water?: boolean;
 }
 
 export interface DayPath {
@@ -198,8 +200,15 @@ function interpolate(a: PathPoint, b: PathPoint, f: number): PathPoint {
  * Check a path against what can be seen from it. Samples more finely than the solved
  * points, since a street crossing the path can be narrower than a solved step, then marks
  * each point clear or not. `isClear` is a function so this stays free of the data format.
+ * A point the tower is seen from but that `isWater` puts on open water is not clear, and says
+ * why (`water`): how long a stretch runs is judged by the view, so a river across it does not
+ * cut a pass into pieces too short to list (dayShots.js).
  */
-export function applyView(path: DayPath, isClear: (lat: number, lon: number) => boolean): DayPath {
+export function applyView(
+  path: DayPath,
+  isClear: (lat: number, lon: number) => boolean,
+  isWater: (lat: number, lon: number) => boolean = () => false,
+): DayPath {
   const segments = path.segments.map((segment) => {
     const dense: PathPoint[] = [];
     segment.forEach((point, i) => {
@@ -207,7 +216,8 @@ export function applyView(path: DayPath, isClear: (lat: number, lon: number) => 
       const steps = next ? Math.max(1, Math.round((next.t - point.t) / VIEW_STEP_MS)) : 1;
       for (let k = 0; k < steps; k++) {
         const p = next ? interpolate(point, next, k / steps) : { ...point };
-        p.clear = isClear(p.lat, p.lon);
+        if (isWater(p.lat, p.lon)) p.water = true;
+        p.clear = p.water === true || isClear(p.lat, p.lon);
         dense.push(p);
       }
     });
@@ -220,6 +230,10 @@ export function applyView(path: DayPath, isClear: (lat: number, lon: number) => 
         for (let i = start; i <= end; i++) dense[i].clear = false;
       }
       start = end + 1;
+    }
+    for (const p of dense) {
+      if (p.water && !p.clear) delete p.water; // a chink between buildings, wet or dry
+      if (p.water) p.clear = false;
     }
     return dense;
   });

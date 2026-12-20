@@ -62,5 +62,6 @@ export const TOWER_STREET_SCORE: number;
 export function findShot(rows: ShotRow[], key: string, t: number): ShotRow | null;
 export function dayShots(from: number, data?: { shed?: Viewshed | null; views?: StreetView[] }): ShotRow[];
 export function streetStatus(row: ShotRow | null | undefined, t: number): { text: string; state: 'now' | 'soon'; body: Body; jumpTo: number | null } | null;
+export function pathInView(path: DayPath, shed: Viewshed): DayPath;
 export function towerSeenFrom(shed: Viewshed | null): ((lat: number, lon: number) => boolean) | null;
 export function shotStillHeld(row: ShotRow, stoodAt: { x: number; z: number }, here: { x: number; z: number }, t: number): boolean;

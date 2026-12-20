@@ -15,8 +15,10 @@ export const VIEW_BUILDING = 2;
  * behind the figure would itself be behind houses. Not a place to stand for a shot.
  */
 export const VIEW_NO_SKY = 3;
+/** In view, but open water: nobody can stand here. Set by `applyWater`, never in a file. */
+export const VIEW_WATER = 4;
 
-export type ViewState = typeof VIEW_BLOCKED | typeof VIEW_VISIBLE | typeof VIEW_BUILDING | typeof VIEW_NO_SKY;
+export type ViewState = typeof VIEW_BLOCKED | typeof VIEW_VISIBLE | typeof VIEW_BUILDING | typeof VIEW_NO_SKY | typeof VIEW_WATER;
 
 export interface ViewshedHeader {
   format: string;
@@ -137,6 +139,21 @@ export function applySceneMask(view: Viewshed, spots: ReadonlyArray<readonly [nu
   return view;
 }
 
+/**
+ * Take the rivers, canals and lakes out of a viewshed: a visible cell on open water becomes
+ * VIEW_WATER, so no shot is offered from it and the pipeline looks for a dry spot of the same
+ * pass. Open water has the best view of the tower there is, and before this the moonset of
+ * 21 December 2026 opened in the middle of the Spree. `water` is public/viewshed/water.bin
+ * (scripts/build_water.py: OpenStreetMap's water less the bridges one may walk on), in the
+ * viewshed's own packed form and on the tower viewshed's grid.
+ */
+export function applyWater(view: Viewshed, water: Uint8Array): Viewshed {
+  const { cells } = view;
+  const wet = decodeViewshed(view.header, water).cells;
+  for (let i = 0; i < cells.length; i++) if (wet[i] && cells[i] === VIEW_VISIBLE) cells[i] = VIEW_WATER;
+  return view;
+}
+
 const loading = new Map<string, Promise<Viewshed>>();
 
 /**
@@ -150,10 +167,16 @@ export function loadViewshed(landmark = 'fernsehturm'): Promise<Viewshed> {
     pending = (async () => {
       const headerResponse = await fetch(`/viewshed/${landmark}.json`);
       if (!headerResponse.ok) throw new Error(`viewshed header: HTTP ${headerResponse.status}`);
-      const header = (await headerResponse.json()) as ViewshedHeader & { binary: string; sceneMask?: string; treeSpots?: string };
-      const dataResponse = await fetch(`/viewshed/${header.binary}`);
-      if (!dataResponse.ok) throw new Error(`viewshed data: HTTP ${dataResponse.status}`);
-      const view = decodeViewshed(header, new Uint8Array(await dataResponse.arrayBuffer()));
+      const header = (await headerResponse.json()) as ViewshedHeader & { binary: string; water?: string; sceneMask?: string; treeSpots?: string };
+      const bytes = async (name: string) => {
+        const response = await fetch(`/viewshed/${name}`);
+        if (!response.ok) throw new Error(`viewshed data: HTTP ${response.status}`);
+        return new Uint8Array(await response.arrayBuffer());
+      };
+      const [packed, water] = await Promise.all([bytes(header.binary), header.water ? bytes(header.water) : null]);
+      const view = decodeViewshed(header, packed);
+      // Without the water a shot could stand in the river, so unlike the lists below it must load.
+      if (water) applyWater(view, water);
       // What the planner's scene refuses, where there is such a list (the tower has one).
       const list = (name?: string) => (name ? fetch(`/viewshed/${name}`).then((r) => (r.ok ? r.json() : null), () => null) : null);
       const [mask, trees] = await Promise.all([list(header.sceneMask), list(header.treeSpots)]);

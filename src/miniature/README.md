@@ -84,7 +84,7 @@ its own `at` and `look` as before. Home's cards link this way (`planLink` in `sr
 
 ### A row opens onto its shot, or is not listed
 
-A row names a picture and a place. Three things keep the two together:
+A row names a picture and a place. Four things keep the two together:
 
 - **Its own spots.** A tap or a `shot=` link flies to the row's spot and checks the sight line
   there against the full-detail buildings (`pointer.js` `clearAt`). If that spot is blocked the
@@ -107,6 +107,15 @@ A row names a picture and a place. Three things keep the two together:
   opens every row of the year through the planner and adds what still fails; build and run
   again until none does. Both hold for the year they were run over: run them again when the
   pipeline's rules or the city data change.
+- **Open water.** The viewshed knows buildings and ground, and open water has the best view of the
+  tower there is: 145 rows of the covered days stood in the Spree, the canals and the lakes.
+  `public/viewshed/water.bin` marks the water on the tower viewshed's grid, less the bridges one
+  may walk on; `loadViewshed` turns it into `VIEW_WATER` (`applyWater`) and no shot is offered
+  there. A pass over the river is still one pass: its length is judged by the view, and the row
+  stands on a dry spot of it, or is dropped when there is none (`pathInView`, `collectRows`). A
+  5 m cell that water touches counts as water, so the very edge of a quay and footbridges
+  narrower than a cell are not offered. Rebuild: `python scripts/build_water.py` (OpenStreetMap
+  through Overpass, kept in `data/water`), then the crawl below, since spots move.
 - **One name.** `towerSentence` (towerShots.js) words the tower's passes for the day list, the
   ticket and "From here" (`targets.js` `stateText`); a sphere row's sentence is what
   `bodyAgainstTower` sees from its spot at its instant, and "From here" classifies a pass at

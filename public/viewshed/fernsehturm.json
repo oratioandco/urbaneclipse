@@ -3,6 +3,7 @@
   "version": 1,
   "landmark": "fernsehturm",
   "binary": "fernsehturm.bin",
+  "water": "water.bin",
   "sceneMask": "fernsehturm-scene.json",
   "treeSpots": "trees-in-the-way.json",
   "byteLength": 1574661,

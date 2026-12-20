@@ -25,7 +25,7 @@ import { applyView, compassPoint, computeDayPath, MIN_MOON_ILLUMINATION } from '
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { offsetGeodetic } from '../lib/silhouette.ts';
 import { streetMoments } from '../lib/streets.ts';
-import { sampleViewshed, VIEW_VISIBLE } from '../lib/viewshed.ts';
+import { sampleViewshed, VIEW_VISIBLE, VIEW_WATER } from '../lib/viewshed.ts';
 import { dayEndOf } from './dayMath.js';
 import { formatClock } from './time.js';
 import { computeLandmarkPasses, landmarkRows } from './landmarkShots.js';
@@ -54,12 +54,15 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const distanceText = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
 const bodyAt = (body, t) => sampleBody(body, new Date(t), FERNSEHTURM.lat, FERNSEHTURM.lon);
 
+/** A path checked against the viewshed: each point clear or not, and whether water is why. */
+export const pathInView = (path, shed) =>
+  applyView(path, (lat, lon) => sampleViewshed(shed, lat, lon) === VIEW_VISIBLE, (lat, lon) => sampleViewshed(shed, lat, lon) === VIEW_WATER);
+
 /**
  * The day's tower paths for the day that starts at `from` (a Berlin midnight, ms): where on
  * the ground the sun and the moon stand behind the tower's sphere, minute by minute, with each
  * point marked clear or not once the viewshed (`shed`, src/lib/viewshed.ts) is given.
  */
-/** Whether the tower is seen from a place, by the viewshed; null without one (nothing is known). */
 /** Whether the tree register puts crowns in a shot's frame from a place; null when that is not known. */
 export const treesSeenFrom = (shed) => shed?.treesAt ?? null;
 /**
@@ -77,13 +80,14 @@ export const dayCovered = (from, covered) => !covered || (from >= berlinDayStart
  * row of crowns: by height alone, 5 of 60 rows on a contact sheet said the wrong thing.
  */
 export const streetTreeTag = (bodyAlt, offDeg) => `${Math.round(bodyAlt * 2) / 2}:${Math.round(offDeg * 4) / 4}`;
+/** Whether one can stand at a place and see the tower, by the viewshed (not from a building, nor open water); null without one (nothing is known). */
 export const towerSeenFrom = (shed) => (shed ? (lat, lon) => sampleViewshed(shed, lat, lon) === VIEW_VISIBLE : null);
 
 export function computeDayPaths(from, shed = null) {
   return ['sun', 'moon']
     .map((body) => computeDayPath({ body, start: new Date(from), end: new Date(dayEndOf(from)), landmark: FERNSEHTURM }))
     .filter((path) => path.body === 'sun' || path.illumination >= MIN_MOON_ILLUMINATION)
-    .map((path) => (shed ? applyView(path, (lat, lon) => sampleViewshed(shed, lat, lon) === VIEW_VISIBLE) : path))
+    .map((path) => (shed ? pathInView(path, shed) : path))
     .map(visibleMoon);
 }
 
@@ -110,11 +114,12 @@ export function collectRows(paths, moments, from, flags = {}, passes = []) {
       // Stretches of the path with a clear view of the tower, each a row. A building in the
       // way for more than three minutes ends a stretch: a row is one pass from one spot, and a
       // stretch joined across gaps read "3:43 PM-6:48 PM (with breaks) · 440 m E", three hours
-      // at one distance. Kept only when long enough to get to.
+      // at one distance. Kept only when long enough to get to. Open water does not end one: the
+      // shot goes on over the river, and the row stands on a dry spot of it, if there is one.
       const windows = [];
       for (const segment of path.segments) {
         for (const p of segment) {
-          if (p.clear === false) continue;
+          if (p.clear === false && !p.water) continue;
           const last = windows[windows.length - 1];
           // (Unchecked paths come in three-minute steps: a gap is anything longer than one.)
           if (last && p.t - last.points[last.points.length - 1].t <= 200_000) last.points.push(p);
@@ -132,15 +137,18 @@ export function collectRows(paths, moments, from, flags = {}, passes = []) {
       };
       const touches = (spot, t) => ['hidden', 'ring', 'edge'].includes(bodyAgainstTower(spot.eye, 0, bodyAt(path.body, t)).state);
       for (const w of windows) {
-        const first = w.points[0];
-        const lastPoint = w.points[w.points.length - 1];
-        if (lastPoint.t - first.t < 4 * 60_000) continue;
+        if (w.points[w.points.length - 1].t - w.points[0].t < 4 * 60_000) continue;
+        const dry = w.points.filter((p) => !p.water);
+        if (!dry.length) continue;
+        const first = dry[0];
+        const lastPoint = dry[dry.length - 1];
         // The row's instant: the one nearest the middle of the stretch whose spot the viewshed
         // lets see the tower and the tree register shows no crowns from; the nearest that sees
         // the tower when trees stand in every one.
         const middle = (first.t + lastPoint.t) / 2;
-        const spots = w.points
-          .filter((p, i) => i % 2 === 0)
+        const spots = dry
+          // Every second point is enough, but not where water leaves only a few.
+          .filter((p, i) => i % 2 === 0 || dry.length < w.points.length)
           .sort((a, b) => Math.abs(a.t - middle) - Math.abs(b.t - middle))
           .map((p) => spotAt(p.t))
           .filter((spot) => spot.sky.alt >= 1 && (!seesTower || seesTower(spot.lat, spot.lon)));
