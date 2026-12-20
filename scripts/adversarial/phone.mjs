@@ -1,6 +1,6 @@
 /**
  * The phone pass, as far as a desk can take it (docs/phone-test.md has the part that needs a
- * real phone). The map and eye level at phone sizes, upright and sideways, in Chrome as an
+ * real phone). The home page, the map and eye level at phone sizes, in Chrome as an
  * Android phone and in WebKit, the engine of Safari. Checks what breaks on phones: the sheet's
  * drag, long-press tips, fields Safari would zoom into, buttons off the screen, the share menu,
  * the calendar file, and standing at one's own position.
@@ -13,7 +13,7 @@
  * Writes phone-<engine>-*.png and phone-<engine>.json to OUT.
  */
 import { webkit, devices } from '@playwright/test';
-import { open, plan, shot, save, close, use } from './lib.mjs';
+import { BASE, OUT, open, plan, shot, save, close, use } from './lib.mjs';
 
 const engine = process.argv[2] === 'webkit' ? 'webkit' : 'chrome';
 if (engine === 'webkit') use(await webkit.launch({ executablePath: process.env.WEBKIT }));
@@ -64,6 +64,17 @@ async function checkLayout(page, where) {
   const l = await layout(page);
   check(`${where}: every control on the screen`, !l.off.length && !l.wider, l);
   if (engine === 'webkit') check(`${where}: no field Safari zooms into`, !l.zooms.length, l.zooms);
+}
+
+// The home pages: nothing wider than the screen.
+for (const path of ['/', '/de/']) {
+  const { context, page } = await open({ device, forecast: 'fixed' });
+  await page.goto(`${BASE}${path}`);
+  await page.locator('.home-grid .sc-why').nth(1).waitFor({ timeout: 60_000 });
+  const width = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('.next *')].map((e) => e.getBoundingClientRect().right)));
+  check(`home ${path}: nothing wider than the screen`, width <= device.viewport.width, `${Math.round(width)} of ${device.viewport.width} px`);
+  await page.locator('.home-day').first().screenshot({ path: `${OUT}/phone-${engine}-home${path.replaceAll('/', '-')}.png` });
+  await context.close();
 }
 
 // Upright, the map.
