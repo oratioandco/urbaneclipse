@@ -43,6 +43,9 @@ export function showLevel(tile, level, geometry) {
   tile.mesh.position.fromArray(lod.min);
   tile.mesh.scale.setScalar(lod.step);
   tile.mesh.updateMatrix();
+  // Now, not at the next drawn frame: a height read in between (a link opening on a bridge, on a
+  // slow machine) was cast at the tile where it had been before, and missed the bridge.
+  tile.mesh.updateMatrixWorld(true);
   tile.level = level;
   // Heights read off the buildings (a bridge's deck, sightlines.js) are stale from here on.
   app.tileEpoch = (app.tileEpoch ?? 0) + 1;

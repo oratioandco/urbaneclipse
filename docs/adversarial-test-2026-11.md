@@ -117,6 +117,12 @@ or inferred.
     read at the very point from the buildings as drawn, and read again when a tile refines
     (`sightlines.js` `deckAt`, `walk.js` `settleFooting`). Result: 1.6 m over the deck at all
     six points, desktop and phone; render `bridge-A-desktop-sued-mitte.png` opened.
+  - **A again, on slow machines (issue #16, 2026-12-20).** A link to sued-mitte could still open
+    at 6.2 m instead of 12.0 m. A tile that had just arrived was only put in its place at the
+    next drawn frame, so a link opening before that frame found no bridge, and that "not a deck"
+    was then kept for good. Tiles are now in place at once (`tiles.js` `showLevel`), and a "not a
+    deck" is asked again whenever the buildings change (`decks.js` `deckMemory`). Check E of
+    `bridge.mjs` holds the frames back (it failed before the fix) and repeats the link ten times.
   - **B, Dates against `/classic`.** With the eye out of the deck, sued-mitte lists 11 passes,
     7 of them at the sphere (28 Dec, 21 Feb, 7 to 9 Apr, 3 and 4 Sept), as panel 05 has them.
     Panel 05 counts 34 "Fenster" because it also lists the shaft, the foot and moons that are
