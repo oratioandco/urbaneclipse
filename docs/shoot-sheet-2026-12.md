@@ -46,6 +46,28 @@ Stay on the south side of the bridge. From `nord-mitte` the planner's model has 
 4. Shoot a frame every 2 s from 90 s before to 90 s after, RAW, on a tripod, without moving it.
 5. Sun: a solar filter on the lens, live view only, never the optical viewfinder.
 
+## First photo: Elsenbrücke, Tue 22 December, about 06:00
+
+Tobias photographed the moon (95 %) on the antenna from the Elsenbrücke, through fog that hid the
+sphere ([three frames in issue #3](https://github.com/oratioandco/urbaneclipse/issues/3)). The spot was not on this sheet.
+
+What the reference (`reflib.py`, JPL DE421; bridge from OSM way 1017420119, eye 40 m) says for that
+morning: the bridge points almost straight at the tower (4.6 km, bearing 306–307°), so the moon
+crosses the antenna somewhere along the deck between 05:54 and 06:06. Every 40 m along the bridge
+moves the moment by about 3 minutes and the moon by a third of a degree up or down the tower.
+
+| Standing point on the deck | Disc centre on the tower's axis | Disc centre against the antenna tip |
+|---|---|---|
+| South end, 52.49526, 13.46238 | 06:06:06 | 0.98° below: the antenna cuts through the moon |
+| 52.49587, 13.46312 | 06:00:22 | 0.35° below: the tip sits at the top of the disc |
+| 52.49617, 13.46349 | 05:57:30 | at the centre |
+| North end, 52.49647, 13.46386 | 05:54:38 | 0.29° above: the moon rests on the tip |
+
+The frames match this. In two the moon rests on the tip (north part of the deck, just before 05:55),
+in the third the antenna runs through the left half of the disc with its tip near the top edge
+(middle of the deck, just after 06:00). That confirms the geometry. **The minute is not checked yet:**
+GitHub strips the capture time and location from uploaded photos.
+
 ## Result (fill in)
 
 | | |
