@@ -9,7 +9,6 @@ import {
   type BerlinDay,
 } from '../../../lib/berlinTime.js';
 import {
-  applyView,
   compassPoint,
   computeDayPath,
   nextClearPoint,
@@ -23,6 +22,7 @@ import { LIGHT_PHASE_NAMES, bandAt, lightBands, lightPhaseOf } from '../../../li
 import {
   VIEW_BUILDING,
   VIEW_VISIBLE,
+  VIEW_WATER,
   loadViewshed,
   sampleViewshed,
   type Viewshed,
@@ -37,7 +37,7 @@ import { formatDistance } from '../../../miniature/time.js';
 import TodayMap from './TodayMap.js';
 import { coverageLabel, formatTime, type SpotTarget } from './shared.js';
 // The day's shots are the planner's own rows: one list for `/map`, `/plan/` and the home page.
-import { collectRows, computeDayPaths, computeLandmarkPasses, coveredBy, streetMomentsOfDay, towerSeenFrom, treesSeenFrom, type ShotRow } from '../../../miniature/dayShots.js';
+import { collectRows, computeDayPaths, computeLandmarkPasses, coveredBy, pathInView, streetMomentsOfDay, towerSeenFrom, treesSeenFrom, type ShotRow } from '../../../miniature/dayShots.js';
 import { FIGURE_TARGETS } from '../../../lib/landmarkStands.js';
 import { planLink } from '../../../home/grid.js';
 
@@ -138,7 +138,7 @@ export default function TodayScreen({ day, onDay, onOpenSpot, active }: Props): 
       (['sun', 'moon'] as const).map((body) => {
         const path = computeDayPath({ body, start: bounds.start, end: bounds.end, landmark: FERNSEHTURM });
         return view
-          ? applyView(path, (lat, lon) => sampleViewshed(view, lat, lon) === VIEW_VISIBLE)
+          ? pathInView(path, view)
           : path;
       }),
     [bounds, view],
@@ -413,9 +413,11 @@ export default function TodayScreen({ day, onDay, onOpenSpot, active }: Props): 
                     ? 'No buildings in the way'
                     : freeState === VIEW_BUILDING
                       ? 'This is inside a building'
-                      : freeState === null
-                        ? `${free.lat.toFixed(4)}, ${free.lon.toFixed(4)}`
-                        : 'Buildings block the tower from here'}
+                      : freeState === VIEW_WATER
+                        ? 'This is on the water'
+                        : freeState === null
+                          ? `${free.lat.toFixed(4)}, ${free.lon.toFixed(4)}`
+                          : 'Buildings block the tower from here'}
                 </small>
               </span>
               <span className="ue-row__go">Check dates</span>
@@ -432,7 +434,7 @@ export default function TodayScreen({ day, onDay, onOpenSpot, active }: Props): 
                     <i className={`ue-dot ue-dot--${path.body} ue-dot--off`} />
                     <span className="ue-row__main">
                       <strong>{placeLabel(p)}</strong>
-                      <small>Buildings block the tower here</small>
+                      <small>{p.water ? 'On the water: nowhere to stand here' : 'Buildings block the tower here'}</small>
                     </span>
                     {next && (
                       <button type="button" className="ue-row__go ue-row__go--quiet" onClick={() => setTime(next.t)}>

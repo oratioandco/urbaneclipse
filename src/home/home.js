@@ -21,11 +21,18 @@ import { dayShots, setTowerStreets, towerStreetShot } from '../miniature/dayShot
 import { sampleBody } from '../lib/bodyPosition.ts';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { bestOf, isNight } from './grid.js';
+import { WORDS, deCard, deCountdown, langOf } from './words.js';
+import { bodyState } from '../miniature/bodyAt.js';
 
 const root = document.getElementById('next-shots');
 const answerEl = root.querySelector('[data-answer]');
 const list = root.querySelector('[data-list]');
 const toggle = root.querySelector('[data-skip-toggle]');
+// The page's language: `/` is English, `/de/` German (src/home/words.js).
+const lang = langOf(document.documentElement.lang);
+const words = WORDS[lang];
+const say = words.page;
+const etaOf = (t, now) => (lang === 'de' ? deCountdown(t, now) : countdown(t, now));
 
 // The clock: the real one, or one that starts at `?now=` and runs on from there.
 const fixed = parseNow(location.search);
@@ -61,6 +68,7 @@ const el = (tag, className, text) => {
 /** The verdict of a shot from its day's forecast, or which kind of none there is. */
 function rate(day) {
   const forecast = state.forecasts.get(day.date);
+  // In English: verdict.js reads these, and the German card puts its own words on them.
   const missing = forecast === 'none' ? 'No forecast yet' : forecast === null ? 'No forecast' : 'Forecast loading';
   return (shot) => shotVerdict(forecast && forecast !== 'none' ? forecast : null, day.from, shot.t, { body: shot.body, distanceM: shot.distanceM, missing });
 }
@@ -78,6 +86,7 @@ function card(rated, day, { hero = false, now } = {}) {
   // A link: the card names itself (its day, time, shot and verdict) for a screen reader.
   const node = shotCard(shot, verdict, { size: 'card', tag: 'a', day: day.name, onStreet: (s) => location.assign(planLink(towerStreetShot(s))) });
   node.href = planLink(shot);
+  if (lang === 'de') germanCard(node, shot, verdict, day);
   if (hero) {
     node.classList.add('home-hero');
     // A wider frame for the hero, drawn by the card's own drawing.
@@ -85,12 +94,44 @@ function card(rated, day, { hero = false, now } = {}) {
     canvas.width = 1120;
     canvas.height = 840;
     drawShotFrame(canvas, shot, verdict);
-    node.querySelector('.sc-verdict').prepend(el('em', 'home-upnext', 'Up next'));
+    node.querySelector('.sc-verdict').prepend(el('em', 'home-upnext', say.upNext));
     const time = node.querySelector('.sc-time');
-    time.textContent = `${day.i === 0 ? '' : `${day.name} `}${formatClock(shot.t)}`;
-    time.append(el('small', 'home-eta', countdown(shot.t, now)));
+    time.textContent = `${day.i === 0 ? '' : `${day.name} `}${lang === 'de' ? deCard(shot, verdict).time : formatClock(shot.t)}`;
+    time.append(el('small', 'home-eta', etaOf(shot.t, now)));
   }
   return node;
+}
+
+/**
+ * The planner's card with German words (words.js `deCard`): the same parts, so the card's look
+ * and its frame stay the planner's own.
+ */
+function germanCard(node, shot, verdict, day) {
+  const altitudeDeg = shot.kind === 'street' ? bodyState(shot.body, shot.t).altitudeDeg : null;
+  const de = deCard(shot, verdict, { day: day.name, altitudeDeg });
+  node.lang = 'de';
+  const word = node.querySelector('.sc-verdict > b');
+  if (word && word.lastChild?.nodeType === Node.TEXT_NODE) word.lastChild.textContent = de.word;
+  const why = node.querySelector('.sc-why');
+  if (why) why.textContent = de.reason;
+  const badge = node.querySelector('.sc-badge');
+  if (badge) {
+    if (badge.lastChild?.nodeType === Node.TEXT_NODE) badge.lastChild.textContent = de.badge;
+    badge.title = de.badgeTitle;
+  }
+  const name = node.querySelector('.sc-name');
+  if (name && de.name) name.textContent = de.name;
+  const what = node.querySelector('.sc-what');
+  if (what?.lastChild?.nodeType === Node.TEXT_NODE) what.lastChild.textContent = de.what;
+  const time = node.querySelector('.sc-time');
+  if (time) time.textContent = de.time;
+  // The title shows on the hero card only; the planner's English small print is not shown on
+  // a card and goes, so the German card reads German to a screen reader too.
+  const title = node.querySelector('.sc-title');
+  if (title) title.textContent = de.title;
+  const detail = node.querySelector('.sc-detail');
+  if (detail) detail.textContent = '';
+  node.setAttribute('aria-label', de.label);
 }
 
 function button(text, onClick, className = 'home-chip') {
@@ -118,28 +159,27 @@ function render() {
   root.dataset.forecast = forecast;
   // Without the viewshed and the streets nothing is known: that is not "nothing lines up".
   const blind = state.shed === null && state.views === null;
-  answerEl.textContent = blind ? 'The next shots could not be worked out.' : answer(groups, forecast === 'none' ? 'failed' : forecast);
+  answerEl.textContent = blind ? say.blind : answer(groups, forecast === 'none' ? 'failed' : forecast, lang);
 
   const skipped = groups.reduce((sum, g) => sum + g.skipped.length, 0);
   toggle.hidden = !skipped;
   toggle.setAttribute('aria-pressed', String(state.showSkipped));
-  toggle.textContent = state.showSkipped ? 'Hide skipped shots' : 'Show skipped shots';
+  toggle.textContent = state.showSkipped ? say.hideSkipped : say.showSkipped;
 
   const nodes = [];
   // What could not be loaded is said in words, with a way to try again.
   if (blind) {
     // The forecast has nothing to rate.
   } else if (forecast === 'failed') {
-    const note = el('p', 'home-note', 'The weather forecast could not be loaded, so these shots have no verdict: they line up, but nothing says whether the sky lets them through. ');
-    note.append(button('Try again', loadForecasts));
+    const note = el('p', 'home-note', say.forecastFailed);
+    note.append(button(say.tryAgain, loadForecasts));
     nodes.push(note);
   } else if (forecast === 'none') {
-    nodes.push(el('p', 'home-note', 'The forecast reaches 16 days ahead, and these days are beyond it: the shots line up, without a verdict.'));
+    nodes.push(el('p', 'home-note', say.beyondForecast));
   }
   if (state.shed === null || state.views === null) {
-    const what = blind ? 'Where the tower can be seen from and which streets line up is worked out from city data, and that' : state.shed === null ? 'Shots behind the tower’s sphere are missing' : 'Street shots are missing';
-    const note = el('p', 'home-note', blind ? `${what} did not load. ` : `${what}: the city data did not load. `);
-    note.append(button('Try again', loadCity));
+    const note = el('p', 'home-note', blind ? say.cityBlind : state.shed === null ? say.sphereMissing : say.streetsMissing);
+    note.append(button(say.tryAgain, loadCity));
     nodes.push(note);
   }
   if (next) nodes.push(card(next, next.day, { hero: true, now }));
@@ -147,7 +187,7 @@ function render() {
   for (const group of blind ? [] : groups) {
     const section = el('section', 'home-day');
     const heading = el('h3', 'home-day-name', group.name);
-    const small = el('small', '', [group.name === group.weekday ? '' : group.weekday, countsLine(group)].filter(Boolean).join(' · '));
+    const small = el('small', '', [group.name === group.weekday ? '' : group.weekday, countsLine(group, lang)].filter(Boolean).join(' · '));
     heading.append(small);
     section.append(heading);
     // The shot that is "Up next" above is not shown a second time as its day's first card.
@@ -164,8 +204,8 @@ function render() {
         // The day's whole count, the "Up next" card included, so it agrees with the line above
         // ("10 go"); it said 9 when the tenth was the hero.
         const total = (state.showSkipped ? group.all : group.worth).length;
-        const upNext = shown.length < total ? ', one of them up next' : '';
-        more.append(button(open ? 'Show the best only' : `Show all ${total} shots of ${group.name === group.weekday ? group.weekday : group.name.toLowerCase()}${upNext}`, () => {
+        const upNext = shown.length < total;
+        more.append(button(open ? say.bestOnly : say.showAll(total, group, upNext), () => {
           if (open) state.openDays.delete(group.date);
           else state.openDays.add(group.date);
           render();
@@ -173,13 +213,13 @@ function render() {
         section.append(more);
       }
     }
-    const line = dayLine(group, state.showSkipped);
+    const line = dayLine(group, state.showSkipped, lang);
     if (line) {
       const row = el('p', 'home-line');
       row.append(el('span', '', line.text));
-      if (line.hidden) row.append(button('Show skipped shots', () => setSkipped(true)));
+      if (line.hidden) row.append(button(say.showSkipped, () => setSkipped(true)));
       else {
-        const link = el('a', 'home-chip', 'Open this day in the planner');
+        const link = el('a', 'home-chip', say.openDay);
         link.href = dayLink(group.date);
         row.append(link);
       }
@@ -212,7 +252,7 @@ function loadForecasts() {
 // stays responsive and the header is painted first.
 const nextFrame = () => new Promise((resolve) => setTimeout(resolve, 0));
 async function computeShots() {
-  state.days = threeDays(clock());
+  state.days = threeDays(clock(), lang);
   let before = [];
   for (const day of state.days) {
     const rows = dayShots(day.from, { shed: state.shed, views: state.views ?? [], sheds: state.sheds });
@@ -253,10 +293,10 @@ setInterval(() => {
   } else if (hero && hero.shot.t <= now) render();
   else if (hero) {
     const eta = list.querySelector('.home-eta');
-    if (eta) eta.textContent = countdown(hero.shot.t, now);
+    if (eta) eta.textContent = etaOf(hero.shot.t, now);
   }
 }, 15_000);
 
-state.days = threeDays(clock());
+state.days = threeDays(clock(), lang);
 loadForecasts();
 loadCity();

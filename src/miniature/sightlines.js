@@ -3,7 +3,7 @@
  * along a line, confirmed in full detail before anyone is put there.
  */
 import * as THREE from 'three';
-import { deckTop } from './decks.js';
+import { deckMemory, deckTop } from './decks.js';
 import { missingBridgeAt, railViaductAt } from './bridgesMissing.js';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { EYE_HEIGHT, latLonFromScene, lookDirection } from './eye.js';
@@ -130,7 +130,7 @@ export function roadsNear(x, z, radius) {
 }
 
 /** Which 3 m cells are on a deck. */
-const deckMemo = new Map();
+const isDeck = deckMemory();
 /**
  * The top of a bridge deck at a point, as a scene height, or null where the point is on plain
  * ground, on a building, or under something (the rule is decks.js `deckTop`).
@@ -138,20 +138,20 @@ const deckMemo = new Map();
  * Whether a place is a deck is remembered per 3 m cell (the rule walks the street and is not
  * cheap). The height never is: it is read at the very point, from the buildings as they are
  * drawn now. The coarse deck and the fine one differ by half a metre, and a height remembered
- * from the first, or from a neighbouring point, put the eye inside the deck.
+ * from the first, or from a neighbouring point, put the eye inside the deck. Nor is a "no" kept
+ * once the buildings change: read too early, it left a link's eye under the bridge for good.
  */
 export function deckAt(x, z) {
   const key = `${Math.round(x / 3)},${Math.round(z / 3)}`;
-  if (!deckMemo.has(key)) {
-    if (deckMemo.size > 4000) deckMemo.clear();
+  const deck = isDeck(key, app.tileEpoch, () => {
     // Not the railway viaducts the rule is known to take for bridges (bridgesMissing.js).
     // Nor the bridges listed as not in the model: the Swinemünder Brücke's middle passed for a
     // deck at one level of detail and not at another, so a phone stood on it without a word and
     // a desktop was moved off it with one. Listed means not stood on, everywhere.
     const [lat, lon] = latLonFromScene(x, z, FERNSEHTURM.lat, FERNSEHTURM.lon);
-    deckMemo.set(key, app.roadXZ && !railViaductAt(lat, lon) && !missingBridgeAt(lat, lon, 0) ? deckTop(x, z, { roofAt, groundAt: app.groundAt, roadsNear }) !== null : false);
-  }
-  if (!deckMemo.get(key)) return null;
+    return Boolean(app.roadXZ) && !railViaductAt(lat, lon) && !missingBridgeAt(lat, lon, 0) && deckTop(x, z, { roofAt, groundAt: app.groundAt, roadsNear }) !== null;
+  });
+  if (!deck) return null;
   const top = roofAt(x, z);
   return top === -Infinity ? null : top;
 }

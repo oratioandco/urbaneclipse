@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deckTop } from '../../src/miniature/decks.js';
+import { deckMemory, deckTop } from '../../src/miniature/decks.js';
 
 /**
  * A drawn city, one street running east-west along z = 0 with a point every 20 m.
@@ -68,6 +68,22 @@ describe('telling a bridge deck from a roof', () => {
   it('does not stand on anything higher than a bridge', () => {
     const tall = city((x) => (Math.abs(x) < 100 ? -30 : 0), (x, z) => (Math.abs(x) < 100 && Math.abs(z) < 12 ? 0 : -Infinity));
     expect(deckTop(0, 0, tall)).toBeNull();
+  });
+});
+
+describe('remembering which places are decks', () => {
+  it('asks again after a no once the buildings have changed, and keeps a yes', () => {
+    const isDeck = deckMemory();
+    let asked = 0;
+    const answer = (deck: boolean) => () => (asked++, deck);
+    // Before the bridge's tile is there: no, and not asked twice for the same buildings.
+    expect(isDeck('a', 1, answer(false))).toBe(false);
+    expect(isDeck('a', 1, answer(true))).toBe(false);
+    expect(asked).toBe(1);
+    // The tile arrives (issue #16: the no used to stay, and the eye under the bridge with it).
+    expect(isDeck('a', 2, answer(true))).toBe(true);
+    expect(isDeck('a', 3, answer(false))).toBe(true);
+    expect(asked).toBe(2);
   });
 });
 

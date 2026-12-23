@@ -13,7 +13,13 @@
  *   D  the five bridges the model lacks say "not in the model yet" where one stands at them,
  *      and the two railway viaducts of the census are not decks.
  *
- *   node scripts/adversarial/bridge.mjs [A] [B] [C] [D] [census]     SIZES=phone,desktop
+ *   E  a link opens on the deck every time (issue #16): LOADS fresh loads (10) of a full-moon
+ *      link to sued-mitte, each with the eye 1.6 m over the deck once the city has settled, and
+ *      the line not saying that a building hides the moon; and one load (`held`) where no frame
+ *      is drawn until the link has opened, the worst a slow machine can do.
+ *
+ *   node scripts/adversarial/bridge.mjs [A] [B] [C] [D] [E] [census]     SIZES=phone,desktop
+ *   CPU=4 NET=8 node scripts/adversarial/bridge.mjs E     on a slow machine and line (lib.mjs)
  *
  * `census` lists every place the rule calls a deck (a sample of the street points), with its
  * height over the terrain and coordinates, to look for roofs and viaducts taken for decks.
@@ -21,7 +27,7 @@
  * Coordinates: the Lichtenberger Brücke's points are src/lib/vantages.ts; the other bridges
  * are listed with their OpenStreetMap way ids below.
  */
-import { open, plan, shot, save, close } from './lib.mjs';
+import { BASE, open, plan, shot, save, close } from './lib.mjs';
 
 const only = process.argv.slice(2);
 const want = (k) => !only.length || only.includes(k);
@@ -60,7 +66,7 @@ const BRIDGES = {
   'Weidendammer Bruecke': [52.52245, 13.388],
   Schlossbruecke: [52.5176, 13.3987],
 };
-const out = { A: {}, B: {}, C: {}, D: {} };
+const out = { A: {}, B: {}, C: {}, D: {}, E: {} };
 let failed = 0;
 const verdict = (ok, text) => {
   if (!ok) failed++;
@@ -190,6 +196,50 @@ if (want('D')) {
     verdict(!deck, `D rail viaduct at ${lat},${lon}: ${deck ? 'still a deck' : 'not a deck'}`);
   }
   await context.close();
+}
+
+// E: the same link, opened afresh each time.
+if (want('E')) {
+  const [lat, lon] = LICHTENBERGER['sued-mitte'];
+  const LOADS = Number(process.env.LOADS ?? 10);
+  for (const size of SIZES) {
+    for (const load of ['held', ...Array.from({ length: LOADS }, (_, i) => i + 1)]) {
+      const { page, context } = await open({ size, forecast: 'fixed' });
+      if (load === 'held') {
+        await page.addInitScript(() => {
+          const raf = window.requestAnimationFrame.bind(window);
+          const waiting = [];
+          let free = false;
+          window.requestAnimationFrame = (f) => (free ? raf(f) : (waiting.push(f), 0));
+          const timer = setInterval(() => {
+            if (document.body?.dataset.eye !== 'true') return;
+            free = true;
+            clearInterval(timer);
+            for (const f of waiting.splice(0)) raf(f);
+          }, 20);
+        });
+      }
+      await page.goto(`${BASE}/plan/?nointro&date=2027-02-21&time=418&at=${lat},${lon}&look=280.1,1.8&lens=400`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.__mini?.look.active, null, { timeout: 300_000, polling: 250 });
+      // Settled: ten frames in a row with nothing loading and no tile changing its detail. In
+      // frames, not seconds: a slow machine can take seconds over one.
+      await page.waitForFunction(() => {
+        const levels = window.__mini.tiles.map((tile) => tile.level).join('');
+        const quiet = window.__mini.loading() === 0 && window.__levels === levels;
+        window.__levels = levels;
+        window.__quiet = quiet ? (window.__quiet ?? 0) + 1 : 0;
+        return window.__quiet >= 10;
+      }, null, { timeout: 300_000, polling: 'raf' });
+      const s = await eyeState(page);
+      const want = await page.evaluate(([lat, lon, T]) => window.__mini.sceneFromLatLon(lat, lon, T[0], T[1]), [lat, lon, TOWER]);
+      s.moved = +Math.hypot(s.x - want[0], s.z - want[1]).toFixed(1);
+      s.line = await page.$eval('#eclipse', (e) => e.textContent);
+      out.E[`${size} ${load}`] = s;
+      verdict(s.deck && Math.abs(s.eyeOverFloor - EYE) <= 0.15 && s.moved < 5 && /moon/i.test(s.line) && !/building hides/.test(s.line), `E ${size} load ${load}: eye at ${s.camY}, ${s.eyeOverFloor} m over the ${s.deck ? 'deck' : 'floor (not a deck)'}, moved ${s.moved} m, "${s.line}"`);
+      if (load === 'held') await shot(page, `bridge-E-${size}`, { timeout: 180_000 });
+      await context.close();
+    }
+  }
 }
 
 // Not run unless asked for (it takes minutes): every place the rule calls a deck, for a look

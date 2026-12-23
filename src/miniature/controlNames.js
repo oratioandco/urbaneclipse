@@ -22,7 +22,7 @@ export const CONTROL_NAMES = [
   { key: 'layers', id: 'layers', icon: 'layers', tip: 'Map layers', name: 'Map layers: choose what the map shows' },
   { key: 'tilt-flat', id: 'tilt', icon: null, tip: 'Flat view', name: 'Switch to the flat view from above' },
   { key: 'tilt-angled', id: 'tilt', icon: null, tip: 'Angled view', name: 'Switch to the angled view' },
-  { key: 'photographer', id: 'photographer', icon: 'camera', tip: 'Stand here', name: 'Stand here: drag onto the map, or tap to stand in the middle' },
+  { key: 'photographer', id: 'photographer', icon: 'stand', tip: 'Stand here', name: 'Stand here: drag onto the map, or tap to stand in the middle' },
 
   // Top left
   { key: 'back', id: 'back', icon: 'arrow-left', tip: 'Back to the map', name: 'Back to the map' },
