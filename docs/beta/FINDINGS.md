@@ -47,11 +47,11 @@ All four liked the same thing: the view from the spot, and that the app says wha
 | No real photograph as proof. For the editor this alone decides the story | Inken | #3 |
 | The spot has no name: "970 m NNE" and coordinates, no street or corner | Maya, Inken | #23 |
 | No way to get to a place one knows: no search, and a tap or long press on the map does not stand one there | Lena, Kemal | #24 |
-| On a cloudy day the first screen says "nothing worth it" before it says what the site is. Free or not, who makes it, press contact: not on the page. Two promises are stronger than the evidence | Inken | #25 |
+| On a cloudy day the first screen says "nothing worth it" before it says what the site is. Free or not, who makes it, press contact: not on the page. Two promises are stronger than the evidence | Inken | Fixed in #25; the press landline waits for its number |
 | Changing full frame to APS-C turns 400 mm into 262 mm without a word (the picture stays the same). Exactly 400 mm is hard to hit | Maya | #26 |
 | No answer for standing on the Oberbaumbrücke and four other bridges | Kemal | Known; needs bridge data (`docs/phone-test.md`) |
 | German page, English planner | Lena, Inken | Known, said on the page |
-| The verdict changed within an hour and nothing says how old the forecast is | Lena, Inken | #25 |
+| The verdict changed within an hour and nothing says how old the forecast is | Lena, Inken | #25: the page says when it fetched the forecast. When the weather model ran is not in Open-Meteo's answer |
 | "Sun down Wrangelstraße" was read as sunset | Inken | Watch for it with real testers |
 
 Not counted: taps on a panel still moving, a search that timed out, a blank viewfinder. The test

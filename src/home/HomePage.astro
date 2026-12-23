@@ -6,7 +6,7 @@
 // come from the planner (scripts/miniature/record_clips.mjs), not from photographs.
 import './home.css';
 import { COPY, LEGAL, SITE, type Lang } from './copy';
-import { CONTACT_EMAIL } from '../lib/contact';
+import { CONTACT_EMAIL, OPERATOR, PRESS_PHONE, telHref } from '../lib/contact';
 
 interface Props {
   lang: Lang;
@@ -69,11 +69,16 @@ const FEATURES = t.features;
     </header>
 
     <section id="next-shots" class="next" data-state="loading" aria-labelledby="next-title">
+      <div class="about">
+        <h1>{t.about.what}</h1>
+        <p>{t.about.free} {t.about.madeBy} {OPERATOR.person}. <span class="about-press">{t.about.press} <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(t.about.pressSubject)}`}>{CONTACT_EMAIL}</a>{PRESS_PHONE && <> · <a href={telHref(PRESS_PHONE)}>{PRESS_PHONE}</a></>}</span></p>
+      </div>
       <div class="next-head">
         <div>
           <p class="next-eyebrow">{t.next.eyebrow}</p>
-          <h1 id="next-title">{t.next.title}</h1>
+          <h2 id="next-title">{t.next.title}</h2>
           <p class="next-answer" data-answer aria-live="polite">{t.next.working}</p>
+          <p class="next-fetched" data-fetched hidden></p>
         </div>
         <button class="home-chip" type="button" data-skip-toggle aria-pressed="false" hidden>{t.next.showSkipped}</button>
       </div>
