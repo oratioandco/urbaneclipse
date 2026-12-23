@@ -56,6 +56,7 @@ function dragEnd(event) {
   if (!moved) {
     // A long press on a touch screen only asked what the button is (tips.js).
     if (onlyAsked()) return;
+    swallowClick();
     // A tap stands the photographer in the middle of the map.
     const spot = standable(controls.target.clone().setY(app.groundAt(controls.target.x, controls.target.z)));
     enterEye(spot.x, spot.z);
@@ -67,6 +68,19 @@ function dragEnd(event) {
   if (!point) return;
   const spot = standable(point);
   enterEye(spot.x, spot.z);
+}
+/**
+ * The finger's own click comes after its pointerup, and by then the street's buttons stand where
+ * the map's stood: one tap on "Stand here" also opened the layers menu over the view (user test,
+ * 23 December 2026). That one click is nobody's.
+ */
+function swallowClick() {
+  const swallow = (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  };
+  addEventListener('click', swallow, { capture: true, once: true });
+  setTimeout(() => removeEventListener('click', swallow, true), 350);
 }
 tool.addEventListener('pointerdown', (event) => {
   event.preventDefault();

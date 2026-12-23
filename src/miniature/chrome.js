@@ -13,6 +13,7 @@ import { updateSun } from './lighting.js';
 import { updateDay } from './plan.js';
 import { controls, eyeCamera } from './render.js';
 import { app, invalidate } from './state.js';
+import { awayFromBerlin } from './time.js';
 
 /**
  * Every icon in the page comes from the one set (icons.js), and every icon-only control takes
@@ -95,6 +96,10 @@ try {
   // introduction's examples are links that would leave it. It waits behind the ? button.
   if (!localStorage.getItem('miniature.intro') && !params.has('nointro') && !params.has('shot') && !params.has('at')) setTimeout(openIntro, 600);
 } catch {}
+
+// Every time is Berlin's. Where the viewer's own clock shows another, that is said, on the map and
+// in the street alike.
+if (awayFromBerlin()) document.querySelector('.credit').prepend(Object.assign(document.createElement('b'), { textContent: 'All times: Berlin' }), ' \u00b7 ');
 
 const layersButton = document.getElementById('layers');
 const layersMenu = document.getElementById('layers-menu');

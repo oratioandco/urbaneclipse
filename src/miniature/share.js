@@ -56,7 +56,7 @@ function openMenu(open) {
   const t = instant().getTime();
   // What the shot's card says is not checked ("trees unchecked") goes with it into the calendar's line.
   const caution = ticketShotRow()?.caution;
-  document.getElementById('calendar-what').textContent = `${formatDay(t)} \u00b7 ${formatClock(t)}, with an alarm an hour before${caution ? ` \u00b7 ${caution}` : ''}`;
+  document.getElementById('calendar-what').textContent = `${formatDay(t)} \u00b7 ${formatClock(t)} Berlin time, with an alarm an hour before${caution ? ` \u00b7 ${caution}` : ''}`;
   copyLabel.textContent = canShare ? 'Share link\u2026' : 'Copy link';
 }
 button.addEventListener('click', () => openMenu(menu.hidden));
@@ -115,7 +115,7 @@ document.getElementById('calendar').addEventListener('click', () => {
   // The shot's own sentence, once with its time; and what the plan has not checked.
   const shot = ticketShotRow();
   const caution = shot?.caution ? ` ${shot.caution[0].toUpperCase()}${shot.caution.slice(1)}: look along the line of sight when you get there.` : '';
-  const description = `${shot ? shot.title : what} at ${formatClock(t)}.${caution} Facing ${compassName(heading)} ${heading}\u00b0, ${Math.round(look.lens)} mm. Be there ${EARLY_MIN} minutes early. Open the view: ${location.href}`;
+  const description = `${shot ? shot.title : what} at ${formatClock(t)} Berlin time.${caution} Facing ${compassName(heading)} ${heading}\u00b0, ${Math.round(look.lens)} mm. Be there ${EARLY_MIN} minutes early. Open the view: ${location.href}`;
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',

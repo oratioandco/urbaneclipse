@@ -4,13 +4,13 @@ Thanks for taking part. Urban Eclipse shows where to stand in Berlin so the sun 
 
 **When:** two weeks from the day you get this link.
 **Time:** about 30 minutes for the five tasks, plus a shoot if the weather plays along.
-**Link:** https://urbaneclipse.oratio.co/plan/
+**Link:** https://urbaneclipse.oratio.co/
 
-Please use your own phone, the way you would out on a shoot. The app is in English; you can send your answers in German.
+Please use your own phone, the way you would out on a shoot. The home page also comes in German; the planner itself is in English. You can send your answers in German.
 
 ## Five tasks
 
-1. **Anything worth shooting soon?** Open the planner and find out whether there's a shot in the next three days.
+1. **Anything worth shooting soon?** Find out whether there's a photo worth taking in the next three days.
 2. **What does the light do on a given day?** Pick a day and read off what happens when.
 3. **Where do I stand, what will I see?** Pick a spot for a shot and look at the picture at eye level, with your lens.
 4. **When does it work from my spot?** Get the dates for a place you know.
@@ -21,7 +21,7 @@ Please use your own phone, the way you would out on a shoot. The app is in Engli
 - Which task did you get stuck on, and where exactly?
 - What did you read differently from what was meant (a word, an icon, a number)?
 - If you went out: were the time and the spot right? Please send the photo and the time from its EXIF data.
-- Would you recommend Urban Eclipse to a colleague? Why (not)?
+- Would you recommend Urban Eclipse? Why (not)?
 - Your phone and browser (for example iPhone 13, Safari).
 
-Send your answers with the "Feedback" link in the app or by email to the address in the Impressum. Screenshots help a lot.
+Send your answers with the "Feedback" link (at the foot of the home page) or by email to the address in the Impressum. Screenshots help a lot.

@@ -24,6 +24,8 @@ body[data-eye='true'][data-dates='open'][data-dates-size='full'] .camera-rows > 
 #dates .fh-head .muted { flex: 1; min-width: 0; font-size: var(--text-s); }
 #dates .fh-size { width: var(--control-s); height: var(--control-s); }
 #dates .shotfilter { margin: 2px 0 6px; }
+/* You have walked on: these are the dates of the spot before. */
+#dates[data-stale] .fh-body { opacity: 0.4; }
 #dates p { margin: 4px 0 8px; font-size: var(--text-s); line-height: 1.35; }
 #dates .plan-day { margin: 10px 0 4px; }
 

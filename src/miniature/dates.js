@@ -124,6 +124,8 @@ function section(heading, note) {
   return {
     heading,
     shots: [],
+    /** Dates that line up here, but behind a building: "nothing" would be wrong for them. */
+    hidden: 0,
     notes: note ? [note] : [],
     append(item) {
       (typeof item === 'string' ? this.notes : this.shots).push(item);
@@ -185,7 +187,8 @@ async function refresh() {
         const open = passes.filter((p) => clearView(spot.x, spot.z, toDirection(direction, p.bodyAz, p.bodyAlt), 3000, spot.lift));
         const box = section(`Down ${street.name}`);
         if (!passes.length) box.append(paragraph('Neither the sun nor a well-lit moon lines up with this direction of the street in the next 12 months. Try facing the other way.'));
-        else if (!open.length) box.append(paragraph(`All ${passes.length} dates are hidden by buildings from this spot. Try further along the street.`));
+        box.hidden = passes.length - open.length;
+        if (passes.length && !open.length) box.append(paragraph(`All ${passes.length} dates are hidden by buildings from this spot. Try further along the street.`));
         for (const p of open.slice(0, MAX_ROWS)) {
           box.append(
             row({
@@ -223,7 +226,8 @@ async function refresh() {
         const open = mine.filter((s) => clearView(spot.x, spot.z, toDirection(direction, s.az, s.alt), Math.max(20, flat - 40) / Math.cos(THREE.MathUtils.degToRad(s.alt)), spot.lift));
         const box = section(target.heading);
         if (!mine.length) box.append(paragraph(typeof target.none === 'function' ? target.none(flat) : target.none));
-        else if (!open.length) box.append(paragraph(`Buildings hide it from here. Try a few steps along, or take off.`));
+        box.hidden = mine.length - open.length;
+        if (mine.length && !open.length) box.append(paragraph(`Buildings hide it from here. Try a few steps along, or take off.`));
         for (const s of open.slice(0, MAX_ROWS)) {
           const what = s.body === 'moon' && s.state === 'ring' && target.id === 'fernsehturm' ? `Big moon behind the TV tower, ${discOverSphere(flat).toFixed(1)}× the sphere` : target.stateText[s.body][s.state];
           box.append(
@@ -271,6 +275,8 @@ function watchSpot() {
     again.addEventListener('click', refresh);
     list.prepend(again);
   }
+  // Until then the list is the last spot's: drawn back, so its count is not read as this one's.
+  list.toggleAttribute('data-stale', Boolean(moved));
 }
 
 export function setDates(open) {

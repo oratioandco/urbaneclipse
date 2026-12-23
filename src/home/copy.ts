@@ -51,7 +51,7 @@ const en = {
     working: 'Working out what lines up…',
     showSkipped: 'Show skipped shots',
     noscript: 'The next shots are worked out in your browser, which needs JavaScript.',
-    foot: 'Each frame is drawn for its minute: the sky from the sun’s height, cloud and rain from the Open-Meteo forecast. Go, Maybe and Skip say whether the disc and the landmark will be seen. Buildings are checked; trees are not. Tap a shot to stand there in the planner.',
+    foot: 'Each frame is drawn for its minute: the sky from the sun’s height, cloud and rain from the Open-Meteo forecast. Go, Maybe and Skip say whether the disc and the landmark will be seen. Buildings are checked; trees only as far as the city’s tree register goes. All times are Berlin time. Tap a shot to stand there in the planner.',
   },
   hero: {
     eyebrow: 'For photographers in Berlin',
@@ -109,7 +109,7 @@ const en = {
   honestTitle: 'What it knows, and what it doesn’t',
   honest: [
     ['Buildings and ground', ' come from Berlin’s 3D city model (LoD2) and terrain (DGM1), 9 km round the tower. Every view the planner offers is checked against them.'],
-    ['Trees are drawn, not checked.', ' The planner shows the street and park trees of the city’s tree register, bare in winter; woods inside parks are missing. The sightline check looks at buildings only, so in summer a view it calls clear can be leaves on site: check a park spot before you rely on it.'],
+    ['Trees are only partly checked.', ' The planner knows the street and park trees of the city’s tree register, draws them bare in winter, and says so when one stands in the way of a shot. Woods inside parks and trees missing from the register it doesn’t know, so a view it calls clear can be leaves on site: look at the spot before you rely on it.'],
     ['The sun and moon', ' are computed for the exact time and place; the tower is modelled from its drawings, antenna included.'],
     ['Clouds', ' come from the Open-Meteo forecast, which reaches 16 days ahead. Beyond that the sky is clear.'],
   ] as [string, string][],
@@ -146,7 +146,7 @@ const de: Copy = {
     working: 'Wird berechnet …',
     showSkipped: 'Ausgeblendete Motive zeigen',
     noscript: 'Die nächsten Motive berechnet dein Browser, und dafür braucht er JavaScript.',
-    foot: 'Jedes Bild zeigt genau die Minute des Motivs: den Himmel nach dem Sonnenstand, Wolken und Regen nach der Vorhersage von Open-Meteo. Die Einschätzung „Lohnt sich“, „Vielleicht“ oder „Lohnt nicht“ zeigt, ob Sonne oder Mond und das Wahrzeichen zu sehen sein werden. Gebäude sind geprüft, Bäume nicht. Tippst du auf ein Motiv, öffnet der Planer genau diesen Standort. Den Planer gibt es bisher nur auf Englisch.',
+    foot: 'Jedes Bild ist für die Minute der Aufnahme gezeichnet: der Himmel nach dem Sonnenstand, Wolken und Regen nach der Vorhersage von Open-Meteo. Die Einschätzung „Lohnt sich“, „Vielleicht“ oder „Lohnt nicht“ sagt dir, ob Sonne oder Mond und das Wahrzeichen dann zu sehen sind. Gebäude sind geprüft, Bäume nur, soweit sie im Baumkataster der Stadt stehen. Alle Uhrzeiten gelten für Berlin. Tippst du auf ein Motiv, öffnet sich der Planer genau an dessen Standort. Den Planer gibt es bisher nur auf Englisch.',
   },
   hero: {
     eyebrow: 'Für Fotografinnen und Fotografen in Berlin',
@@ -204,7 +204,7 @@ const de: Copy = {
   honestTitle: 'Was der Planer weiß und was nicht',
   honest: [
     ['Gebäude und Gelände', ' stammen im Umkreis von 9 km um den Turm aus Berlins 3D-Stadtmodell (LoD2) und dem Digitalen Geländemodell (DGM1). Jede Ansicht, die der Planer anbietet, ist damit abgeglichen.'],
-    ['Bäume sind gezeichnet, nicht geprüft.', ' Der Planer zeigt die Straßen- und Parkbäume aus dem Baumkataster der Stadt. Im Winter zeigt er sie ohne Laub. Waldstücke in Parks fehlen. Die Sichtprüfung berücksichtigt nur Gebäude: Eine Sicht, die der Planer als frei meldet, kann im Sommer vor Ort im Laub enden. Prüf einen Standort im Park, bevor du dich darauf verlässt.'],
+    ['Bäume sind nur teilweise geprüft.', ' Der Planer kennt die Straßen- und Parkbäume aus dem Baumkataster der Stadt, zeigt sie im Winter ohne Laub und weist darauf hin, wenn einer im Weg steht. Waldstücke in Parks und Bäume, die im Kataster fehlen, kennt er nicht. Deshalb kann eine Sicht, die er als frei meldet, vor Ort im Laub enden. Sieh dir den Standort vorher selbst an.'],
     ['Sonne und Mond', ' sind für den genauen Zeitpunkt und Ort berechnet. Der Turm ist samt Antenne nach seinen Bauplänen modelliert.'],
     ['Wolken', ' kommen aus der Vorhersage von Open-Meteo, die 16 Tage weit reicht. Für spätere Tage zeigt der Planer einen klaren Himmel.'],
   ],
