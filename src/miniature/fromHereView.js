@@ -5,7 +5,7 @@
  * month, every entry the one shot card (shotCard.js) with the frame drawn for its minute.
  *
  *   begin(groups, again)   a search has started: `[{ id, heading }]`, one per thing searched;
- *                          `again` starts it over
+ *                          `again` starts it over; `caveat` is a sentence said above the answer
  *   progress(share)        how far the year's search is, 0 to 1
  *   result(id, found)      a group is done: `{ heading, shots, notes }` (shots as dates.js finds
  *                          them), or `{ heading, failed }` with why it could not be searched
@@ -42,9 +42,10 @@ const pending = () => [...search.groups.values()].filter((g) => !g.done);
 const allShots = () => [...search.groups.values()].flatMap((g) => g.shots);
 
 /** A search has started: show that, and what is being looked for. */
-export function begin(groups, again = null) {
-  search = { groups: new Map(groups.map((g) => [g.id, { ...g, done: false, shots: [], notes: [] }])), again, share: 0, picked: null, verdicts: new Map() };
+export function begin(groups, again = null, caveat = null) {
+  search = { groups: new Map(groups.map((g) => [g.id, { ...g, done: false, shots: [], notes: [] }])), again, caveat, share: 0, picked: null, verdicts: new Map() };
   list.querySelector('.dates-again')?.remove();
+  list.removeAttribute('data-stale');
   list.scrollTop = 0;
   render();
 }
@@ -63,7 +64,7 @@ export function progress(share) {
 export function result(id, found) {
   const group = search?.groups.get(id);
   if (!group) return;
-  Object.assign(group, { done: true, failed: found.failed ?? null, heading: found.heading ?? group.heading, notes: found.failed ? [`Could not search: ${found.failed}`] : (found.notes ?? []), shots: (found.shots ?? []).map((s) => asShot({ ...s, group: found.heading ?? group.heading })) });
+  Object.assign(group, { done: true, failed: found.failed ?? null, heading: found.heading ?? group.heading, hidden: found.hidden ?? 0, notes: found.failed ? [`Could not search: ${found.failed}`] : (found.notes ?? []), shots: (found.shots ?? []).map((s) => asShot({ ...s, group: found.heading ?? group.heading })) });
   render();
   if (!pending().length) forecasts(search);
 }
@@ -218,6 +219,7 @@ function render() {
     });
     head.append(size);
   }
+  const caveat = search.caveat ? [el('p', 'fh-caveat', search.caveat)] : [];
 
   if (!all.length) {
     const none = el('p', 'fh-none');
@@ -233,13 +235,16 @@ function render() {
     } else {
       // Nothing in the whole year: say so, and what the search knows about why.
       list.dataset.state = 'empty';
-      none.append(el('b', '', 'Nothing lines up from here in the next twelve months.'), ' Try a few steps along.');
+      // A date behind a house is not "nothing": a hundred metres on, the same street had 16 (user test, 23 December 2026).
+      const hidden = [...search.groups.values()].reduce((sum, g) => sum + (g.hidden ?? 0), 0);
+      if (hidden) none.append(el('b', '', `Buildings hide ${hidden === 1 ? 'the one date' : `all ${hidden} dates`} from this exact spot.`), ' Go back to the map and stand where the street is open towards the tower, or walk a little.');
+      else none.append(el('b', '', 'Nothing lines up from here in the next twelve months.'), ' Try a few steps along.');
     }
-    body.replaceChildren(head, none, notes());
+    body.replaceChildren(head, ...caveat, none, notes());
     return;
   }
   list.dataset.state = 'ready';
-  const parts = [head, switches()];
+  const parts = [head, ...caveat, switches()];
   if (!shown.length) parts.push(emptyNote());
   else {
     const picks = highlights(shown, now, { gradeOf: (shot) => search.verdicts.get(shot)?.grade ?? null });

@@ -24,6 +24,7 @@ import { getViewshed } from './plan.js';
 import { treeLevel, treeMeasures } from './shotVisibility.js';
 import { clearView, fineAlong } from './sightlines.js';
 import { app, toDirection } from './state.js';
+import { missingBridgeAt, missingBridgeSearch } from './bridgesMissing.js';
 
 const YEAR_MS = 365 * 86_400_000;
 const MAX_ROWS = 40;
@@ -124,6 +125,8 @@ function section(heading, note) {
   return {
     heading,
     shots: [],
+    /** Dates that line up here, but behind a building: "nothing" would be wrong for them. */
+    hidden: 0,
     notes: note ? [note] : [],
     append(item) {
       (typeof item === 'string' ? this.notes : this.shots).push(item);
@@ -148,7 +151,9 @@ async function refresh() {
   // the second of the click moved every row's minute with it (adversarial finding 3).
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const street = streetHere();
-  fromHere.begin([...(street ? [{ id: STREET, heading: `Down ${street.name}` }] : []), ...TARGETS.map((target) => ({ id: target.id, heading: target.heading }))], refresh);
+  // Under a bridge the model lacks, the year is the ground's, not the deck's: that stays with the answer.
+  const missing = spot.lift < 1 ? missingBridgeAt(lat, lon) : null;
+  fromHere.begin([...(street ? [{ id: STREET, heading: `Down ${street.name}` }] : []), ...TARGETS.map((target) => ({ id: target.id, heading: target.heading }))], refresh, missing ? missingBridgeSearch(missing) : null);
 
   const base = app.groundAt(0, 0);
   const eye = { x: spot.x, y: app.groundAt(spot.x, spot.z) + EYE_HEIGHT + spot.lift, z: spot.z };
@@ -185,7 +190,8 @@ async function refresh() {
         const open = passes.filter((p) => clearView(spot.x, spot.z, toDirection(direction, p.bodyAz, p.bodyAlt), 3000, spot.lift));
         const box = section(`Down ${street.name}`);
         if (!passes.length) box.append(paragraph('Neither the sun nor a well-lit moon lines up with this direction of the street in the next 12 months. Try facing the other way.'));
-        else if (!open.length) box.append(paragraph(`All ${passes.length} dates are hidden by buildings from this spot. Try further along the street.`));
+        box.hidden = passes.length - open.length;
+        if (passes.length && !open.length) box.append(paragraph(`All ${passes.length} dates are hidden by buildings from this spot. Try further along the street.`));
         for (const p of open.slice(0, MAX_ROWS)) {
           box.append(
             row({
@@ -223,7 +229,8 @@ async function refresh() {
         const open = mine.filter((s) => clearView(spot.x, spot.z, toDirection(direction, s.az, s.alt), Math.max(20, flat - 40) / Math.cos(THREE.MathUtils.degToRad(s.alt)), spot.lift));
         const box = section(target.heading);
         if (!mine.length) box.append(paragraph(typeof target.none === 'function' ? target.none(flat) : target.none));
-        else if (!open.length) box.append(paragraph(`Buildings hide it from here. Try a few steps along, or take off.`));
+        box.hidden = mine.length - open.length;
+        if (mine.length && !open.length) box.append(paragraph(`Buildings hide it from here. Try a few steps along, or take off.`));
         for (const s of open.slice(0, MAX_ROWS)) {
           const what = s.body === 'moon' && s.state === 'ring' && target.id === 'fernsehturm' ? `Big moon behind the TV tower, ${discOverSphere(flat).toFixed(1)}× the sphere` : target.stateText[s.body][s.state];
           box.append(
@@ -271,6 +278,8 @@ function watchSpot() {
     again.addEventListener('click', refresh);
     list.prepend(again);
   }
+  // Until then the list is the last spot's: drawn back, so its count is not read as this one's.
+  list.toggleAttribute('data-stale', Boolean(moved));
 }
 
 export function setDates(open) {

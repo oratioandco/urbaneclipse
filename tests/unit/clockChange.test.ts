@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain JS module
-import { berlinDayEnd, berlinDayStart, isLaterReading, isSkipped, wallMinutesOf, wallToInstant } from '../../src/miniature/berlinClock.js';
+import { berlinDayEnd, berlinDayStart, isLaterReading, isSkipped, wallMinutesOf, wallToInstant, wholeHoursOf } from '../../src/miniature/berlinClock.js';
 
 const ref = JSON.parse(readFileSync('tests/fixtures/accuracy-reference.json', 'utf8')) as {
   days: Array<{ day: string; sunCentre4DegDownEvening: string; sunrise: string; sunset: string; moonrise: string[]; moonset: string[] }>;
@@ -54,6 +54,16 @@ describe('the planner clock when the clocks change', () => {
     expect(minutes).toBe(hm(16, 40));
     expect(instant).toBe(shot);
     expect((shot - berlinDayStart(AUTUMN)) / 60_000).toBe(hm(17, 40));
+  });
+
+  it('the map’s hour lines carry the hour the clock shows (09 was 10:00 on 28 March)', () => {
+    const at = (day: string, hour: number) => wholeHoursOf(day).filter((h: { hour: number }) => h.hour === hour).map((h: { t: number }) => h.t);
+    expect(at(SPRING, 9)).toEqual([utc('2027-03-28T07:00:00Z')]);
+    expect(at(SPRING, 2)).toEqual([]);
+    expect(wholeHoursOf(SPRING)).toHaveLength(23);
+    expect(at(AUTUMN, 9)).toEqual([utc('2027-10-31T08:00:00Z')]);
+    expect(at(AUTUMN, 2)).toEqual([utc('2027-10-31T00:00:00Z'), utc('2027-10-31T01:00:00Z')]);
+    expect(wholeHoursOf('2027-06-21').map((h: { hour: number }) => h.hour)).toEqual(Array.from({ length: 24 }, (_, i) => i));
   });
 
   it('the hour that does not exist (28 March, 02:00 to 03:00) reads as 03:00 and on', () => {

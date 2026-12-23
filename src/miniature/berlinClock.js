@@ -84,6 +84,17 @@ export function berlinDayEnd(day) {
   return wallToInstant(new Date(utcMidnight(day) + 86_400_000).toISOString().slice(0, 10), 0);
 }
 
+/**
+ * The whole hours of a Berlin day as its clock shows them: `[{ hour, t }]`, 23 of them when the
+ * clocks go forward (no 02) and 25 when they go back (02 twice). The map's hour lines are these:
+ * "midnight plus nine hours" was labelled 09 and set the clock to 10:00 on 28 March 2027.
+ */
+export function wholeHoursOf(day) {
+  const hours = [];
+  for (let t = berlinDayStart(day), end = berlinDayEnd(day); t < end; t += 3_600_000) hours.push({ hour: Math.round(wallMinutesOf(day, t) / 60), t });
+  return hours;
+}
+
 /** The first and last year a link may open at. */
 export const START_YEARS = [1950, 2100];
 /** The day to open at: `asked` when it is a real yyyy-mm-dd from 1950 to 2100, else `fallback` (today). */
