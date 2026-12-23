@@ -5,7 +5,7 @@
  * month, every entry the one shot card (shotCard.js) with the frame drawn for its minute.
  *
  *   begin(groups, again)   a search has started: `[{ id, heading }]`, one per thing searched;
- *                          `again` starts it over
+ *                          `again` starts it over; `caveat` is a sentence said above the answer
  *   progress(share)        how far the year's search is, 0 to 1
  *   result(id, found)      a group is done: `{ heading, shots, notes }` (shots as dates.js finds
  *                          them), or `{ heading, failed }` with why it could not be searched
@@ -42,8 +42,8 @@ const pending = () => [...search.groups.values()].filter((g) => !g.done);
 const allShots = () => [...search.groups.values()].flatMap((g) => g.shots);
 
 /** A search has started: show that, and what is being looked for. */
-export function begin(groups, again = null) {
-  search = { groups: new Map(groups.map((g) => [g.id, { ...g, done: false, shots: [], notes: [] }])), again, share: 0, picked: null, verdicts: new Map() };
+export function begin(groups, again = null, caveat = null) {
+  search = { groups: new Map(groups.map((g) => [g.id, { ...g, done: false, shots: [], notes: [] }])), again, caveat, share: 0, picked: null, verdicts: new Map() };
   list.querySelector('.dates-again')?.remove();
   list.removeAttribute('data-stale');
   list.scrollTop = 0;
@@ -219,6 +219,7 @@ function render() {
     });
     head.append(size);
   }
+  const caveat = search.caveat ? [el('p', 'fh-caveat', search.caveat)] : [];
 
   if (!all.length) {
     const none = el('p', 'fh-none');
@@ -239,11 +240,11 @@ function render() {
       if (hidden) none.append(el('b', '', `Buildings hide ${hidden === 1 ? 'the one date' : `all ${hidden} dates`} from this exact spot.`), ' Go back to the map and stand where the street is open towards the tower, or walk a little.');
       else none.append(el('b', '', 'Nothing lines up from here in the next twelve months.'), ' Try a few steps along.');
     }
-    body.replaceChildren(head, none, notes());
+    body.replaceChildren(head, ...caveat, none, notes());
     return;
   }
   list.dataset.state = 'ready';
-  const parts = [head, switches()];
+  const parts = [head, ...caveat, switches()];
   if (!shown.length) parts.push(emptyNote());
   else {
     const picks = highlights(shown, now, { gradeOf: (shot) => search.verdicts.get(shot)?.grade ?? null });

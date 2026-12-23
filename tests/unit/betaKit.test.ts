@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COPY } from '../../src/home/copy';
 import { CONTACT_EMAIL } from '../../src/lib/contact';
+import { missingBridgeAt, missingBridgeSearch } from '../../src/miniature/bridgesMissing.js';
 import { awayFromBerlin } from '../../src/miniature/time.js';
 
 describe('the feedback link', () => {
@@ -33,6 +34,14 @@ describe('Berlin time', () => {
     expect(COPY.en.next.foot).toContain('Berlin time');
     expect(COPY.de.next.foot).toContain('Uhrzeiten gelten für Berlin');
     expect(readFileSync('src/miniature/share.js', 'utf8')).toContain('at ${formatClock(t)} Berlin time');
+  });
+});
+
+describe('a bridge the model lacks', () => {
+  it('keeps its warning beside the year’s answer', () => {
+    const bridge = missingBridgeAt(52.5017, 13.4457);
+    expect(bridge?.name).toBe('Oberbaumbrücke');
+    expect(missingBridgeSearch(bridge)).toMatch(/not the answer for the Oberbaumbrücke/);
   });
 });
 

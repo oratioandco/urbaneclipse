@@ -8,6 +8,8 @@ import { streetMoments } from '../lib/streets.ts';
 import { alignmentLine, pointAtTime } from '../lib/dailyPaths.ts';
 import { loadViewshed } from '../lib/viewshed.ts';
 import { formatHour } from './time.js';
+import { wholeHoursOf } from './berlinClock.js';
+import { berlinDate } from './dayMath.js';
 import { sceneFromLatLon } from './eye.js';
 import { antennaRange } from './towerShots.js';
 import { layers, shownBody } from './chrome.js';
@@ -111,8 +113,7 @@ function buildPaths() {
   app.hourRays = [];
   const base = { x: 0, y: app.groundAt(0, 0) + 1, z: 0 };
   for (const path of app.dayPaths) {
-    for (let hour = 0; hour < 24; hour++) {
-      const t = from + hour * 3_600_000;
+    for (const { hour, t } of wholeHoursOf(berlinDate(from))) {
       const line = alignmentLine(path.body, t, FERNSEHTURM);
       if (line) app.hourRays.push({ body: path.body, hour, label: formatHour(hour), t, base, far: toScene(line.farEnd), antenna: path.body === 'moon' ? antennaStretch(line) : null });
     }

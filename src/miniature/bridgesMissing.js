@@ -55,3 +55,6 @@ export function missingBridgeAt(lat, lon, marginM = 25) {
 
 /** What the planner says there. */
 export const missingBridgeNote = (bridge) => `The ${bridge.name} is not in the model yet. You stand on the ground beside or under it, not on its deck: heights and sightlines from the bridge itself will differ.`;
+
+/** What a year's search from there is worth: a flat "nothing lines up" was read as the bridge's own answer. */
+export const missingBridgeSearch = (bridge) => `This is not the answer for the ${bridge.name}: its deck is not in the model, so the search stands on the ground under it. From the deck you may well see more.`;

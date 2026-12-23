@@ -47,5 +47,31 @@ for (const [timezone, away] of [['America/New_York', true], ['Europe/Berlin', fa
   }
   await context.close();
 }
+// The Oberbaumbrücke, on the day the clocks change.
+{
+  const { context, page } = await open({ device, forecast: 'fixed', locale: 'de-DE' });
+  await plan(page, 'date=2027-03-28&sheet=peek', { wait: 5000 });
+  const hours = await page.evaluate(() => __mini.taps().filter((t) => t.kind === 'path' && t.label).map((r) => [r.label, new Date(r.t).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit' })]));
+  const wrong = hours.filter(([hour, clock]) => parseInt(hour) !== parseInt(clock));
+  check('28 March: every hour line is the hour the clock shows', hours.length > 0 && !wrong.length, { lines: hours.length, wrong: wrong.slice(0, 3) });
+  await plan(page, 'date=2027-03-28&at=52.5017,13.4457&look=330,3&lens=200&cam=ff', { wait: 5000 });
+  await page.waitForFunction(() => document.body.dataset.eye === 'true' && __mini.look.active, null, { timeout: 120_000 });
+  await page.evaluate(() => document.getElementById('dates-toggle').click());
+  await page.waitForFunction(() => /^(ready|empty)$/.test(document.getElementById('dates').dataset.state), null, { timeout: 200_000 }).catch(() => {});
+  const said = await page.locator('#dates').innerText();
+  check('a bridge the model lacks: the answer says it is not the bridge’s', /not the answer for the Oberbaumbrücke/.test(said), said.slice(0, 200));
+  await shot(page, 'fix-bridge');
+  await page.evaluate(() => { document.getElementById('dates-toggle').click(); document.getElementById('takeoff').click(); });
+  await page.waitForTimeout(6000);
+  const flying = await page.evaluate(() => document.getElementById('format').value);
+  await page.evaluate(() => document.getElementById('back').click());
+  await page.waitForFunction(() => document.body.dataset.eye === 'false', null, { timeout: 120_000 });
+  const back = await page.evaluate(() => __mini.look.mode);
+  await page.touchscreen.tap(356, 294);
+  await page.waitForFunction(() => document.body.dataset.eye === 'true', null, { timeout: 120_000 });
+  const cam = await page.evaluate(() => document.getElementById('format').value);
+  check('after a flight the camera is one’s own again', /^drone/.test(flying) && cam === 'ff', { flying, back, cam });
+  await context.close();
+}
 await close();
 process.exit(failed ? 1 : 0);

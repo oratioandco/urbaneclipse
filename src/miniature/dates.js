@@ -24,6 +24,7 @@ import { getViewshed } from './plan.js';
 import { treeLevel, treeMeasures } from './shotVisibility.js';
 import { clearView, fineAlong } from './sightlines.js';
 import { app, toDirection } from './state.js';
+import { missingBridgeAt, missingBridgeSearch } from './bridgesMissing.js';
 
 const YEAR_MS = 365 * 86_400_000;
 const MAX_ROWS = 40;
@@ -150,7 +151,9 @@ async function refresh() {
   // the second of the click moved every row's minute with it (adversarial finding 3).
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const street = streetHere();
-  fromHere.begin([...(street ? [{ id: STREET, heading: `Down ${street.name}` }] : []), ...TARGETS.map((target) => ({ id: target.id, heading: target.heading }))], refresh);
+  // Under a bridge the model lacks, the year is the ground's, not the deck's: that stays with the answer.
+  const missing = spot.lift < 1 ? missingBridgeAt(lat, lon) : null;
+  fromHere.begin([...(street ? [{ id: STREET, heading: `Down ${street.name}` }] : []), ...TARGETS.map((target) => ({ id: target.id, heading: target.heading }))], refresh, missing ? missingBridgeSearch(missing) : null);
 
   const base = app.groundAt(0, 0);
   const eye = { x: spot.x, y: app.groundAt(spot.x, spot.z) + EYE_HEIGHT + spot.lift, z: spot.z };

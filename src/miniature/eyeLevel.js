@@ -8,7 +8,7 @@ import { showViewHere } from './pointer.js';
 import { FOV, controls, eyeCamera, overview, renderer } from './render.js';
 import { deckAt, sightline, standLift } from './sightlines.js';
 import { app, invalidate, invalidateShadows, smooth } from './state.js';
-import { nudgeKeys, showFlight } from './walk.js';
+import { nudgeKeys, packDrone, showFlight } from './walk.js';
 import { DISC_DEG, SPHERE_CENTRE_AGL, SPHERE_RADIUS_M } from './towerShots.js';
 import { landmarkCaption } from './landmarkView.js';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
@@ -96,6 +96,7 @@ export function enterEye(x, z, view = openView(x, z, chooseView(x, z))) {
 export function exitEye() {
   if (!savedOverview) return;
   look.active = false;
+  packDrone();
   overview.position.copy(savedOverview.position);
   controls.target.copy(savedOverview.target);
   overview.lookAt(controls.target);
