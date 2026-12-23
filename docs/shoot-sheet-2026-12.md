@@ -68,6 +68,26 @@ in the third the antenna runs through the left half of the disc with its tip nea
 (middle of the deck, just after 06:00). That confirms the geometry. **The minute is not checked yet:**
 GitHub strips the capture time and location from uploaded photos.
 
+## Second photo: the sun behind the sphere, Rosa-Luxemburg-Straße
+
+Two frames posted on 23 December ([issue #3](https://github.com/oratioandco/urbaneclipse/issues/3)): the sun
+behind the sphere through thin cloud, from the north, looking south up Rosa-Luxemburg-Straße. Day and
+minute are not known yet (21 or 22 December; GitHub strips the capture data).
+
+The reference for the sheet's spot (52.52840, 13.41027, eye 38 m; tower 871 m away, sphere 1.05° wide
+on each side of the axis):
+
+| | 21 Dec | 22 Dec | 23 Dec |
+|---|---|---|---|
+| Sun centre on the tower's axis | 12:20:59 | 12:21:28 | 12:21:58 |
+| Sun fully behind the sphere | 12:17:40–12:24:17 | 12:18:10–12:24:46 | 12:18:40–12:25:16 |
+| Sun centre above the sphere's centre | 0.16° | 0.17° | 0.17° |
+
+The frames match this. The glow comes out at the upper left of the sphere: the sun sits a little above
+the centre (predicted) and to the left of the axis, so the frames were taken some minutes before the
+centre crossing, or a few metres east of the spot (1 m sideways moves the sun by 0.07° against the
+sphere). The time and place of the frames would separate the two.
+
 ## Result (fill in)
 
 | | |
