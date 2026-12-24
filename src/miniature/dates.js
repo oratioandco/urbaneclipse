@@ -22,8 +22,9 @@ import { berlinDayEnd } from './berlinClock.js';
 import { coveredBy } from './dayShots.js';
 import { getViewshed } from './plan.js';
 import { treeLevel, treeMeasures } from './shotVisibility.js';
-import { clearView, fineAlong } from './sightlines.js';
+import { clearView, deckAt, fineAlong } from './sightlines.js';
 import { app, toDirection } from './state.js';
+import { place } from './share.js';
 import { missingBridgeAt, missingBridgeSearch } from './bridgesMissing.js';
 
 const YEAR_MS = 365 * 86_400_000;
@@ -153,7 +154,7 @@ async function refresh() {
   const street = streetHere();
   // Under a bridge the model lacks, the year is the ground's, not the deck's: that stays with the answer.
   const missing = spot.lift < 1 ? missingBridgeAt(lat, lon) : null;
-  fromHere.begin([...(street ? [{ id: STREET, heading: `Down ${street.name}` }] : []), ...TARGETS.map((target) => ({ id: target.id, heading: target.heading }))], refresh, missing ? missingBridgeSearch(missing) : null);
+  fromHere.begin([...(street ? [{ id: STREET, heading: `Down ${street.name}` }] : []), ...TARGETS.map((target) => ({ id: target.id, heading: target.heading }))], refresh, missing ? missingBridgeSearch(missing) : null, { lat, lon, place: place(), fly: look.mode === 'drone' ? spot.lift : 0 });
 
   const base = app.groundAt(0, 0);
   const eye = { x: spot.x, y: app.groundAt(spot.x, spot.z) + EYE_HEIGHT + spot.lift, z: spot.z };
@@ -182,12 +183,17 @@ async function refresh() {
     await fineAlong(spot.x, spot.z, toDirection(direction, 0, 0).set(dx, 0, dz).normalize(), Math.max(20, flat - 40));
   }
   if (street) await fineAlong(spot.x, spot.z, toDirection(new THREE.Vector3(), street.bearingDeg, 0), 1500);
+  // On a bridge the detail just loaded has its own deck, up to a metre off the one stood on so far:
+  // from the old height the sight ran into the new deck, and the Lichtenberger Brücke got
+  // "Buildings hide all 12 dates" from a spot that sees the tower (24 December 2026). 0 lets the
+  // check stand on the deck as it is now; in the air or on a roof the height is one's own.
+  const checkLift = look.mode !== 'drone' && deckAt(spot.x, spot.z) !== null ? 0 : spot.lift;
 
   if (streetJob) {
     streetJob.then(
       (passes) => {
         if (searched !== spot) return;
-        const open = passes.filter((p) => clearView(spot.x, spot.z, toDirection(direction, p.bodyAz, p.bodyAlt), 3000, spot.lift));
+        const open = passes.filter((p) => clearView(spot.x, spot.z, toDirection(direction, p.bodyAz, p.bodyAlt), 3000, checkLift));
         const box = section(`Down ${street.name}`);
         if (!passes.length) box.append(paragraph('Neither the sun nor a well-lit moon lines up with this direction of the street in the next 12 months. Try facing the other way.'));
         box.hidden = passes.length - open.length;
@@ -195,7 +201,7 @@ async function refresh() {
         for (const p of open.slice(0, MAX_ROWS)) {
           box.append(
             row({
-              shot: { kind: 'street', place: street.name, lengthM: street.lengthM, altDeg: p.bodyAlt },
+              shot: { kind: 'street', view: { heading: street.bearingDeg, pitch: THREE.MathUtils.clamp(p.bodyAlt * 0.9, 0, 12), t: p.peak }, place: street.name, lengthM: street.lengthM, altDeg: p.bodyAlt },
               body: p.body,
               t: p.peak,
               title: `${dateLabel(p.peak)} · ${formatClock(p.peak)}`,
@@ -226,7 +232,7 @@ async function refresh() {
         const dz = target.z - spot.z;
         const flat = Math.hypot(dx, dz);
         // Stop the check short of the landmark, which would otherwise count as in the way.
-        const open = mine.filter((s) => clearView(spot.x, spot.z, toDirection(direction, s.az, s.alt), Math.max(20, flat - 40) / Math.cos(THREE.MathUtils.degToRad(s.alt)), spot.lift));
+        const open = mine.filter((s) => clearView(spot.x, spot.z, toDirection(direction, s.az, s.alt), Math.max(20, flat - 40) / Math.cos(THREE.MathUtils.degToRad(s.alt)), checkLift));
         const box = section(target.heading);
         if (!mine.length) box.append(paragraph(typeof target.none === 'function' ? target.none(flat) : target.none));
         box.hidden = mine.length - open.length;
@@ -236,7 +242,7 @@ async function refresh() {
           box.append(
             row({
               // The tree register's trees from this very spot on that date, as a day's row says them (shotVisibility.js).
-              shot: { kind: 'tower', target: target.id, state: s.state, what, altDeg: s.alt, until: s.end, trees: treeLevel(treeMeasures({ body: s.body, kind: 'tower', where: s.state === 'antenna' ? 'antenna' : 'sphere', ...(target.figure ? { target: target.id } : {}), t: s.align ?? s.peak }, eye, base, s.align ?? s.peak), s.peak), fromDeg: (THREE.MathUtils.radToDeg(Math.atan2(-dx, dz)) + 360) % 360, at: [lat, lon], look: [s.az, Math.max(0, s.alt)] },
+              shot: { kind: 'tower', view: { heading: s.az, pitch: Math.max(0, s.alt), t: s.align ?? s.peak }, target: target.id, state: s.state, what, altDeg: s.alt, until: s.end, trees: treeLevel(treeMeasures({ body: s.body, kind: 'tower', where: s.state === 'antenna' ? 'antenna' : 'sphere', ...(target.figure ? { target: target.id } : {}), t: s.align ?? s.peak }, eye, base, s.align ?? s.peak), s.peak), fromDeg: (THREE.MathUtils.radToDeg(Math.atan2(-dx, dz)) + 360) % 360, at: [lat, lon], look: [s.az, Math.max(0, s.alt)] },
               body: s.body,
               t: s.peak,
               // A pass lasts two to four minutes: the row says so, and gives the moment the

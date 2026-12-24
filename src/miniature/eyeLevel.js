@@ -5,7 +5,7 @@ import { renderHorizon, setPickHandler } from './horizon.js';
 import { orbitTo } from './camera.js';
 import { instant } from './clock.js';
 import { showViewHere } from './pointer.js';
-import { FOV, controls, eyeCamera, overview, renderer } from './render.js';
+import { FOV, controls, eyeCamera, overview, raycaster, renderer } from './render.js';
 import { deckAt, sightline, standLift } from './sightlines.js';
 import { app, invalidate, invalidateShadows, smooth } from './state.js';
 import { nudgeKeys, packDrone, showFlight } from './walk.js';
@@ -81,7 +81,7 @@ export function enterEye(x, z, view = openView(x, z, chooseView(x, z))) {
   app.flight = null;
   const wasStanding = app.camera === eyeCamera;
   const from = wasStanding ? { position: eyeCamera.position.clone(), quaternion: eyeCamera.quaternion.clone(), fov: eyeCamera.fov } : overviewPose();
-  if (!wasStanding) savedOverview = { position: overview.position.clone(), target: controls.target.clone() };
+  if (!wasStanding) savedOverview = { position: overview.position.clone(), target: controls.target.clone(), panel: document.getElementById('panel').getBoundingClientRect() };
   controls.enabled = false;
   app.camera = eyeCamera;
   transition = { from, to: eyePose(look), start: performance.now(), ms: wasStanding ? 900 : 1700, done: () => (look.active = true) };
@@ -93,13 +93,44 @@ export function enterEye(x, z, view = openView(x, z, chooseView(x, z))) {
   invalidateShadows();
 }
 
+/** The widest the map is when it comes back to a spot: street names are read at this height. */
+const SPOT_VIEW_M = 1500;
+const SPOT_TILT_MAX = THREE.MathUtils.degToRad(68);
+/**
+ * The map as it was left, moved to where one stood. It used to come back as it was, so after a
+ * tap on a shot across town the spot was off the screen, and nothing said where it had been
+ * (Tobias, 23 December 2026). The angle stays; a wide view comes closer, a close one stays close.
+ */
+function mapOnSpot() {
+  const offset = savedOverview.position.clone().sub(savedOverview.target);
+  const perMetre = 2 * Math.tan((FOV * Math.PI) / 360);
+  const angle = new THREE.Spherical().setFromVector3(offset);
+  angle.radius = Math.min(angle.radius, SPOT_VIEW_M / perMetre);
+  // Nearly level, the ground above the panel is kilometres away: no lower than the 3D view.
+  angle.phi = Math.min(angle.phi, SPOT_TILT_MAX);
+  offset.setFromSpherical(angle);
+  controls.target.set(look.x, look.y, look.z);
+  overview.position.copy(controls.target).add(offset);
+  overview.lookAt(controls.target);
+  // The panel covers part of the map: the spot goes to the middle of what is left of it. Camera
+  // and target move by what lies between the ground seen there and the spot.
+  const { panel } = savedOverview;
+  const beside = panel.width < innerWidth / 2;
+  const middle = beside ? { x: (panel.right + innerWidth) / 2, y: innerHeight / 2 } : { x: innerWidth / 2, y: Math.max(panel.top, innerHeight / 4) / 2 };
+  overview.updateMatrixWorld();
+  raycaster.setFromCamera(new THREE.Vector2((2 * middle.x) / innerWidth - 1, 1 - (2 * middle.y) / innerHeight), overview);
+  const seen = raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -look.y), new THREE.Vector3());
+  if (!seen) return;
+  const move = controls.target.clone().sub(seen);
+  controls.target.add(move);
+  overview.position.add(move);
+}
+
 export function exitEye() {
   if (!savedOverview) return;
   look.active = false;
   packDrone();
-  overview.position.copy(savedOverview.position);
-  controls.target.copy(savedOverview.target);
-  overview.lookAt(controls.target);
+  mapOnSpot();
   transition = {
     from: { position: eyeCamera.position.clone(), quaternion: eyeCamera.quaternion.clone(), fov: eyeCamera.fov },
     to: overviewPose(),

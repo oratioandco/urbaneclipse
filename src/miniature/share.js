@@ -4,10 +4,12 @@
  */
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { compassName, latLonFromScene } from './eye.js';
+import { calendar, EARLY_MIN } from './calendarFile.js';
 import { formatClock, formatDay } from './time.js';
 import { instant } from './clock.js';
 import { ticketShotRow } from './daylist.js';
 import { look } from './eyeLevel.js';
+import { fromTower, streetHere } from './whereabouts.js';
 
 const button = document.getElementById('share');
 const menu = document.getElementById('share-menu');
@@ -17,8 +19,6 @@ const copyLabel = document.getElementById('copylink-label');
 /** Apple devices get Apple Maps; everything else Google Maps. */
 const apple = /Mac|iPhone|iPad|iPod/.test(`${navigator.platform} ${navigator.userAgent}`);
 const canShare = typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
-/** How early to be there: time to find the spot and set up. */
-const EARLY_MIN = 20;
 
 let toastTimer = 0;
 export function toast(text, ms = 2600) {
@@ -27,6 +27,9 @@ export function toast(text, ms = 2600) {
   clearTimeout(toastTimer);
   if (ms) toastTimer = setTimeout(() => (toastBox.hidden = true), ms);
 }
+
+/** The spot in words, for the menu and the calendar entries. */
+export const place = () => [streetHere(), fromTower()].filter(Boolean).join(', ');
 
 const spot = () => {
   const [lat, lon] = latLonFromScene(look.x, look.z, FERNSEHTURM.lat, FERNSEHTURM.lon);
@@ -51,6 +54,7 @@ function openMenu(open) {
   button.setAttribute('aria-expanded', String(open));
   if (!open) return;
   const { lat, lon } = spot();
+  document.getElementById('share-where').textContent = place();
   directions.href = apple ? `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking`;
   document.getElementById('directions-app').textContent = `${apple ? 'Apple Maps' : 'Google Maps'}, on foot`;
   const t = instant().getTime();
@@ -87,24 +91,17 @@ document.getElementById('copylink').addEventListener('click', async () => {
   }
 });
 
-/** iCalendar wants UTC as 20270322T051000Z, and text with its commas and semicolons escaped. */
-const icsTime = (t) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-/** Lines longer than 75 octets fold onto the next, which starts with a space (RFC 5545). */
-function icsFold(line) {
-  const bytes = new TextEncoder();
-  const parts = [];
-  let current = '';
-  for (const ch of line) {
-    if (bytes.encode(current + ch).length > (parts.length ? 74 : 75)) {
-      parts.push(current);
-      current = '';
-    }
-    current += ch;
-  }
-  parts.push(current);
-  return parts.join('\r\n ');
+/** Hand a calendar file to the browser. */
+export function saveCalendar(text, name) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
+  link.download = `urban-eclipse-${name}.ics`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Safari on a phone asks first, and reads the file only once one has answered.
+  setTimeout(() => URL.revokeObjectURL(link.href), 120_000);
 }
-const icsText = (s) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
 
 document.getElementById('calendar').addEventListener('click', () => {
   openMenu(false);
@@ -115,36 +112,18 @@ document.getElementById('calendar').addEventListener('click', () => {
   // The shot's own sentence, once with its time; and what the plan has not checked.
   const shot = ticketShotRow();
   const caution = shot?.caution ? ` ${shot.caution[0].toUpperCase()}${shot.caution.slice(1)}: look along the line of sight when you get there.` : '';
-  const description = `${shot ? shot.title : what} at ${formatClock(t)} Berlin time.${caution} Facing ${compassName(heading)} ${heading}\u00b0, ${Math.round(look.lens)} mm. Be there ${EARLY_MIN} minutes early. Open the view: ${location.href}`;
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Urban Eclipse//Berlin//EN',
-    'BEGIN:VEVENT',
-    `UID:${t}-${lat}-${lon}@urbaneclipse.oratio.co`,
-    `DTSTAMP:${icsTime(Date.now())}`,
-    `DTSTART:${icsTime(t - EARLY_MIN * 60_000)}`,
-    `DTEND:${icsTime(t + 10 * 60_000)}`,
-    `SUMMARY:${icsText(what)}`,
-    `LOCATION:${lat}\\, ${lon}`,
-    `GEO:${lat};${lon}`,
-    `DESCRIPTION:${icsText(description)}`,
-    `URL:${location.href}`,
-    'BEGIN:VALARM',
-    'TRIGGER:-PT1H',
-    'ACTION:DISPLAY',
-    `DESCRIPTION:${icsText(what)}`,
-    'END:VALARM',
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ];
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([lines.map(icsFold).join('\r\n') + '\r\n'], { type: 'text/calendar' }));
-  link.download = `urban-eclipse-${new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' })}.ics`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Safari on a phone asks first, and reads the file only once one has answered.
-  setTimeout(() => URL.revokeObjectURL(link.href), 120_000);
+  const event = {
+    uid: `${t}-${lat}-${lon}`,
+    start: t - EARLY_MIN * 60_000,
+    end: t + 10 * 60_000,
+    summary: what,
+    location: `${streetHere() ? `${streetHere()}, Berlin ` : ''}(${lat}, ${lon})`,
+    lat,
+    lon,
+    description: `${shot ? shot.title : what} at ${formatClock(t)} Berlin time.${caution} Stand here: ${place()}. Facing ${compassName(heading)} ${heading}\u00b0, ${Math.round(look.lens)} mm. Be there ${EARLY_MIN} minutes early. Open the view: ${location.href}`,
+    url: location.href,
+    alarm: '-PT1H',
+  };
+  saveCalendar(calendar([event]), new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }));
   toast('Calendar file ready: open it to add the date');
 });

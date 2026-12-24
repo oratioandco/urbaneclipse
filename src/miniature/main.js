@@ -22,6 +22,7 @@ import { decodeStreets } from '../lib/streets.ts';
 import { cityUniforms, makeTerrainTexture } from './shading.js';
 import { makeHighlights, paintGroundMap, ribbonUniforms } from './map.js';
 import { drawOverlay, resizeOverlay, setLabels } from './overlay.js';
+import { setStreets, showWhere } from './whereabouts.js';
 import { skyUniforms } from './sky.js';
 import { drawMinimap, setMinimapGround } from './minimap.js';
 import { frameRect, sceneFromLatLon, setViewArea } from './eye.js';
@@ -252,6 +253,7 @@ function frame(now) {
   let eclipseHere = null;
   skyUniforms.uCorona.value = 0;
   if (street > 0.5) {
+    showWhere();
     updateForecast(now);
     eclipseHere = showEclipseStatus(now);
     const sun = eclipseHere.items.find((item) => item.body === 'sun');
@@ -341,6 +343,7 @@ async function start() {
   cityUniforms.uTerrain.value = makeTerrainTexture(terrain, size);
   cityUniforms.uMap.value = paintGroundMap(mapData, mapData.runs, roadPoints, half, isPhone ? 2048 : 4096, renderer);
   setLabels(mapData, app.groundAt);
+  setStreets(mapData);
   setMinimapGround(cityUniforms.uMap.value.image, half);
   app.highlights = makeHighlights(scene, app.groundAt);
   await towerStreetsReady;

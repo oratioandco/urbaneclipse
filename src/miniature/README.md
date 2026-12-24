@@ -567,3 +567,29 @@ URL options added: `blur=0`, `mirror=0` (or a scale), `samples=N`. Phones and Sa
   towers, ramps) and the Frankfurter Tor's drums and domes (LoD2 has a pyramid there, cut away in
   the building shader above the cornice). Sizes from OSM building parts and the LoD2 cornice;
   arch rise, arcade and dome heights from photographs. Standing on the bridge puts you on its deck.
+
+## Where one stands, in words
+
+`where.js` turns a spot into "Müllerstraße, corner of Transvaalstraße" from the street lines and
+name labels the map already loads (`roads.bin`, `map.json`); no request leaves the page. The lines
+have no names of their own: a line gets the name of the label it lies along, and a bend the name of
+the line it carries on from. A name that is only inferred is said as "near"; paths in parks have
+none and get no words. It never says that a spot is public ground. `whereabouts.js` shows it on the
+ticket (a tap goes to the map there), in the Go-there menu and as the calendar entry's place.
+
+Leaving eye level brings the map to the spot (`eyeLevel.js` `mapOnSpot`): same angle, in the middle
+of what the panel leaves free, no wider than 1.5 km. A closer view stays as close.
+
+Checks: `tests/unit/where.test.ts`, and in the browser `scripts/usertest/whereami.mjs`.
+
+## Dates into the calendar
+
+`calendarFile.js` (pure) writes the iCalendar files. "Add to calendar" in the Go-there menu gives the
+view's own entry; the button under "Best from here" (`fromHereView.js` `toCalendar`) gives the best
+dates of the spot. Of a run of neighbouring days one goes in and its entry names the others. Each
+date brings a second entry, "Check the weather", three days before at 18:00 Berlin time, whose link
+opens the shot with its verdict. The id is made of shot, Berlin day and place, so the same dates
+added again have the same ids; whether a calendar then replaces or doubles them is the calendar's
+doing. In the year's list and in the day view a verdict more than three days ahead says "still uncertain" (`verdict.js`); the ticket of an opened shot has no room for it and shows the word alone.
+
+Checks: `tests/unit/calendarFile.test.ts`, and in the browser `scripts/usertest/calendar.mjs`.
