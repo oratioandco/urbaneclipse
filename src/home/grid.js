@@ -49,14 +49,40 @@ export function parseNow(search) {
 
 /** Today, tomorrow and the day after on the Berlin calendar: date, bounds, and its names in `lang`. */
 export function threeDays(now, lang = 'en') {
+  return Array.from({ length: DAYS }, (_, i) => dayAhead(now, i, lang));
+}
+
+/** The day `i` days from now, 0 being today. Past the three days its name is its date: "Tue 29 Dec". */
+export function dayAhead(now, i, lang = 'en') {
   const w = WORDS[langOf(lang)];
-  const today = berlinDate(now);
-  return Array.from({ length: DAYS }, (_, i) => {
-    const date = addDays(today, i);
-    const from = berlinDayStart(date);
-    const weekday = weekdayName(from, lang);
-    return { i, date, from, to: berlinDayStart(addDays(date, 1)), weekday, name: i === 0 ? w.today : i === 1 ? w.tomorrow : weekday };
-  });
+  const date = addDays(berlinDate(now), i);
+  const from = berlinDayStart(date);
+  const weekday = weekdayName(from, lang);
+  return { i, date, from, to: berlinDayStart(addDays(date, 1)), weekday, name: i === 0 ? w.today : i === 1 ? w.tomorrow : i < DAYS ? weekday : w.date(from) };
+}
+
+/** How many days on the search for the next chance goes: past the 16 of the forecast, and an end. */
+export const AHEAD_DAYS = 30;
+
+/**
+ * When the three days have nothing worth taking: the first day after them that could work, and
+ * its next shot. `shotsOf(day)` gives a day's rows, `forecastOf(day)` (async) its forecast,
+ * 'none' past the forecast's reach, or null when it did not load; `rateOf(day, forecast)` the
+ * rating function of `groupDay`. Returns `{ status, rated, day }`:
+ * - 'found': a shot of grade Go or Maybe, or the first one past the forecast, without a grade.
+ * - 'failed': a forecast on the way did not load. Which day is next is then not known, and no
+ *   later day is named in its place.
+ * - 'none': nothing in `AHEAD_DAYS` days.
+ */
+export async function lookAhead({ now, lang = 'en', shotsOf, forecastOf, rateOf }) {
+  for (let i = DAYS; i < AHEAD_DAYS; i++) {
+    const day = dayAhead(now, i, lang);
+    const forecast = await forecastOf(day);
+    if (!forecast) return { status: 'failed' };
+    const rated = nextWorth([groupDay(day, shotsOf(day), rateOf(day, forecast), now)]);
+    if (rated) return { status: 'found', rated, day };
+  }
+  return { status: 'none' };
 }
 
 // A list of days side by side drops the midnight repeat of a pass: the rule is the planner's too.

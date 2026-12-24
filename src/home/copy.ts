@@ -45,8 +45,16 @@ const en = {
     'A planner for photographers: where to stand in Berlin so the sun or moon sits behind the TV tower, the Siegessäule or the Brandenburger Tor, or shines straight down a street, to the minute, with real buildings, light and clouds.',
   ogDescription: 'Line up the sun and moon with Berlin’s TV tower and streets.',
   openPlanner: 'Open the planner',
+  // The first screen, whatever the weather (issue #25). Price and maker as Tobias decided there.
+  about: {
+    what: 'Urban Eclipse shows photographers when and where in Berlin the sun or moon stands behind a landmark or at the end of a street.',
+    free: 'Free to use, no sign-up.',
+    madeBy: 'Made in Berlin by',
+    press: 'Press:',
+    pressSubject: 'Press question about Urban Eclipse',
+  },
   next: {
-    eyebrow: 'Sun and moon lined up with Berlin · the next three days',
+    eyebrow: 'The next three days',
     title: 'Is anything worth shooting?',
     working: 'Working out what lines up…',
     showSkipped: 'Show skipped shots',
@@ -60,7 +68,7 @@ const en = {
     examples: 'See example shots',
   },
   shotsTitle: 'Three shots the planner finds',
-  shotsLede: 'Each clip is the planner’s viewfinder on a real date: what the photo would show. Open it and you stand on the spot, with the time and lens set.',
+  shotsLede: 'Each clip is the planner’s viewfinder on a real date, drawn from the city model, not filmed. Open it and you stand on the spot, with the time and lens set.',
   openShot: 'Open this shot',
   shots: [
     {
@@ -99,7 +107,7 @@ const en = {
   ],
   featuresTitle: 'Made for the field',
   features: [
-    ['Your camera’s frame', 'Full-frame, APS-C, MFT, medium format, phone or drone, with the lens you would use. What is in the frame is what you get.'],
+    ['Your camera’s frame', 'Full-frame, APS-C, MFT, medium format, phone or drone, with the lens you would use. The frame shows how much your lens takes in, with the buildings of the city model.'],
     ['To the second', 'The sun crosses the sphere in a minute or two. Fine timing slides through half an hour in 5-second steps.'],
     ['A year of dates', 'From any spot: every pass behind the tower and down your street for twelve months, checked against the buildings.'],
     ['Clouds included', 'The 16-day forecast drifts over the city, holds back the light and says whether a sunset will catch colour.'],
@@ -140,8 +148,15 @@ const de: Copy = {
     'Ein Planer für Fotografinnen und Fotografen. Er zeigt, wo du in Berlin stehen musst, damit Sonne oder Mond hinter dem Fernsehturm, der Siegessäule oder dem Brandenburger Tor oder genau am Ende einer Straße steht. Der Planer rechnet minutengenau mit den echten Gebäuden, dem Licht und den Wolken der Stadt.',
   ogDescription: 'Sonne und Mond hinter dem Fernsehturm und in Berlins Straßenfluchten.',
   openPlanner: 'Planer öffnen',
+  about: {
+    what: 'Urban Eclipse zeigt Fotografinnen und Fotografen, wann und wo in Berlin Sonne oder Mond hinter einem Wahrzeichen oder am Ende einer Straße steht.',
+    free: 'Kostenlos und ohne Anmeldung.',
+    madeBy: 'Entwickelt in Berlin von',
+    press: 'Presse:',
+    pressSubject: 'Presseanfrage zu Urban Eclipse',
+  },
   next: {
-    eyebrow: 'Sonne, Mond und Berlin · die nächsten drei Tage',
+    eyebrow: 'Die nächsten drei Tage',
     title: 'Gibt es etwas, das sich lohnt?',
     working: 'Wird berechnet …',
     showSkipped: 'Ausgeblendete Motive zeigen',
@@ -155,7 +170,7 @@ const de: Copy = {
     examples: 'Beispiele ansehen',
   },
   shotsTitle: 'Drei Motive, die der Planer findet',
-  shotsLede: 'Jeder Clip zeigt den Sucher des Planers an einem echten Tag. So sähe das Foto aus. Mit einem Klick öffnest du den Standort, Uhrzeit und Brennweite sind schon eingestellt.',
+  shotsLede: 'Jeder Clip zeigt den Sucher des Planers an einem echten Tag. Die Bilder sind aus dem 3D-Stadtmodell berechnet, nicht gefilmt. Ein Klick öffnet den Planer an diesem Standort. Uhrzeit und Brennweite sind schon eingestellt.',
   openShot: 'Dieses Motiv öffnen',
   shots: [
     {
@@ -194,7 +209,7 @@ const de: Copy = {
   ],
   featuresTitle: 'Für den Einsatz vor Ort',
   features: [
-    ['Der Bildausschnitt deiner Kamera', 'Vollformat, APS-C, MFT, Mittelformat, Smartphone oder Drohne, jeweils mit dem Objektiv deiner Wahl. Was im Ausschnitt liegt, ist auch auf dem Foto.'],
+    ['Der Bildausschnitt deiner Kamera', 'Vollformat, APS-C, MFT, Mittelformat, Smartphone oder Drohne, jeweils mit dem Objektiv deiner Wahl. Im Sucher siehst du, wie viel dein Objektiv erfasst. Die Gebäude stammen aus dem 3D-Stadtmodell.'],
     ['Auf die Sekunde', 'Die Sonne wandert in ein bis zwei Minuten über die Kugel. Mit der Feinsteuerung fährst du eine halbe Stunde in 5-Sekunden-Schritten durch.'],
     ['Termine für ein Jahr', 'Für jeden Standort alle Durchgänge hinter dem Turm und in deiner Straßenflucht über zwölf Monate, jeweils mit den Gebäuden abgeglichen.'],
     ['Wolken inklusive', 'Die Wolken der 16-Tage-Vorhersage ziehen über die Stadt, dämpfen das Licht und zeigen, ob ein Sonnenuntergang Farbe bekommt.'],
