@@ -66,6 +66,8 @@ describe('what the first screen says', () => {
   });
   it('shows the press landline only when there is one, with its country code', () => {
     expect(PRESS_PHONE).toMatch(/^$|^\+\d[\d ]{6,}$/);
+    expect(PRESS_PHONE).toBe('+49 30 92350227');
+    expect(telHref(PRESS_PHONE)).toBe('tel:+493092350227');
     expect(page).toContain('{PRESS_PHONE && ');
     // 030 23125 000 to 999 is the range the Bundesnetzagentur keeps for made-up Berlin numbers.
     expect(telHref('+49 30 23125 000')).toBe('tel:+493023125000');
