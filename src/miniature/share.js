@@ -8,6 +8,7 @@ import { formatClock, formatDay } from './time.js';
 import { instant } from './clock.js';
 import { ticketShotRow } from './daylist.js';
 import { look } from './eyeLevel.js';
+import { fromTower, streetHere } from './whereabouts.js';
 
 const button = document.getElementById('share');
 const menu = document.getElementById('share-menu');
@@ -27,6 +28,9 @@ export function toast(text, ms = 2600) {
   clearTimeout(toastTimer);
   if (ms) toastTimer = setTimeout(() => (toastBox.hidden = true), ms);
 }
+
+/** The spot in words, for the menu and the calendar entry. */
+const place = () => [streetHere(), fromTower()].filter(Boolean).join(', ');
 
 const spot = () => {
   const [lat, lon] = latLonFromScene(look.x, look.z, FERNSEHTURM.lat, FERNSEHTURM.lon);
@@ -51,6 +55,7 @@ function openMenu(open) {
   button.setAttribute('aria-expanded', String(open));
   if (!open) return;
   const { lat, lon } = spot();
+  document.getElementById('share-where').textContent = place();
   directions.href = apple ? `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=w` : `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking`;
   document.getElementById('directions-app').textContent = `${apple ? 'Apple Maps' : 'Google Maps'}, on foot`;
   const t = instant().getTime();
@@ -115,7 +120,7 @@ document.getElementById('calendar').addEventListener('click', () => {
   // The shot's own sentence, once with its time; and what the plan has not checked.
   const shot = ticketShotRow();
   const caution = shot?.caution ? ` ${shot.caution[0].toUpperCase()}${shot.caution.slice(1)}: look along the line of sight when you get there.` : '';
-  const description = `${shot ? shot.title : what} at ${formatClock(t)} Berlin time.${caution} Facing ${compassName(heading)} ${heading}\u00b0, ${Math.round(look.lens)} mm. Be there ${EARLY_MIN} minutes early. Open the view: ${location.href}`;
+  const description = `${shot ? shot.title : what} at ${formatClock(t)} Berlin time.${caution} Stand here: ${place()}. Facing ${compassName(heading)} ${heading}\u00b0, ${Math.round(look.lens)} mm. Be there ${EARLY_MIN} minutes early. Open the view: ${location.href}`;
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -126,7 +131,7 @@ document.getElementById('calendar').addEventListener('click', () => {
     `DTSTART:${icsTime(t - EARLY_MIN * 60_000)}`,
     `DTEND:${icsTime(t + 10 * 60_000)}`,
     `SUMMARY:${icsText(what)}`,
-    `LOCATION:${lat}\\, ${lon}`,
+    `LOCATION:${icsText(`${streetHere() ? `${streetHere()}, Berlin ` : ''}(${lat}, ${lon})`)}`,
     `GEO:${lat};${lon}`,
     `DESCRIPTION:${icsText(description)}`,
     `URL:${location.href}`,

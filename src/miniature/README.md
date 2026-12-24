@@ -567,3 +567,17 @@ URL options added: `blur=0`, `mirror=0` (or a scale), `samples=N`. Phones and Sa
   towers, ramps) and the Frankfurter Tor's drums and domes (LoD2 has a pyramid there, cut away in
   the building shader above the cornice). Sizes from OSM building parts and the LoD2 cornice;
   arch rise, arcade and dome heights from photographs. Standing on the bridge puts you on its deck.
+
+## Where one stands, in words
+
+`where.js` turns a spot into "Müllerstraße, corner of Transvaalstraße" from the street lines and
+name labels the map already loads (`roads.bin`, `map.json`); no request leaves the page. The lines
+have no names of their own: a line gets the name of the label it lies along, and a bend the name of
+the line it carries on from. A name that is only inferred is said as "near"; paths in parks have
+none and get no words. It never says that a spot is public ground. `whereabouts.js` shows it on the
+ticket (a tap goes to the map there), in the Go-there menu and as the calendar entry's place.
+
+Leaving eye level brings the map to the spot (`eyeLevel.js` `mapOnSpot`): same angle, in the middle
+of what the panel leaves free, no wider than 1.5 km. A closer view stays as close.
+
+Checks: `tests/unit/where.test.ts`, and in the browser `scripts/usertest/whereami.mjs`.

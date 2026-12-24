@@ -134,6 +134,7 @@ import { CONTACT_EMAIL } from '../lib/contact';
       <button id="share" class="chip surface" aria-expanded="false" aria-controls="share-menu" data-control="go-there" data-icon-size="18">Go there</button>
     </div>
     <div id="share-menu" class="sharemenu surface" hidden>
+      <p id="share-where" class="share-where"></p>
       <a id="directions" class="shareitem" target="_blank" rel="noopener" data-icon="pin"><span><b>Directions</b><small id="directions-app"></small></span></a>
       <button id="calendar" type="button" class="shareitem" data-icon="calendar"><span><b>Add to calendar</b><small id="calendar-what"></small></span></button>
       <button id="copylink" type="button" class="shareitem" data-icon="link"><span><b id="copylink-label">Copy link</b><small>Opens this exact view</small></span></button>
@@ -168,6 +169,7 @@ import { CONTACT_EMAIL } from '../lib/contact';
         </div>
         <div class="sheet-body" id="sheet-body">
           <div id="ticket-shot" class="ticket-shot" hidden></div>
+          <button id="where" class="where" type="button" data-icon="pin" data-icon-size="16"><span><b data-where></b><small data-where></small></span></button>
           <div class="ticket-head">
             <button id="eclipse" type="button" hidden></button>
             <button id="ticket-more" class="pill" type="button" aria-expanded="false" aria-controls="camera-rows">More</button>
