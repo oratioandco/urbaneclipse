@@ -42,6 +42,7 @@ import { markSvg } from './marks.js';
 import { breakable, shortStreet } from './shotWords.js';
 import { formatClock } from './time.js';
 import { discOverSphere } from './towerShots.js';
+import { UNCERTAIN } from './verdict.js';
 
 /** The frame's drawing size per card size, in canvas pixels (twice the largest CSS size). */
 export const FRAME_PIXELS = { card: [320, 400], row: [176, 132], ticket: [88, 88] };
@@ -341,7 +342,9 @@ export function shotCard(shot, verdict = null, { size = 'card', tag = 'button', 
     word.innerHTML = sign ? icon(sign, { size: 12 }) : '';
     word.append(verdict.word);
     said.append(word);
-    if (verdict.reason) said.append(span('sc-why', verdict.reason));
+    // More than three days ahead the card says that first, and on the small card alone: a row cuts the end off.
+    const why = verdict.uncertain ? (size === 'card' ? UNCERTAIN : `${UNCERTAIN}, ${verdict.reason}`) : verdict.reason;
+    if (why) said.append(span('sc-why', why));
   }
   // The tower down a street as well (dayShots.js `towerStreet`): the best picture there is.
   if (shot.towerStreet) {

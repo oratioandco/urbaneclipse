@@ -25,7 +25,7 @@ other than Tobias has confirmed any of them yet.**
 | # | Scenario | Today | Missing |
 |---|---|---|---|
 | 1 | **Near me, soon.** "I have tonight or the weekend. What is worth it within 2 or 5 km?" | All of Berlin's shots for three days, with a weather verdict | A distance filter. Until this change, also where the shot is |
-| 2 | **My place, all year.** "I know the Lichtenberger Brücke. When is the sun or moon behind the tower, and will it be clear?" | The year's dates from one spot, but hidden: Stand here → More → Dates. One calendar entry at a time, alarm one hour before | Saving the place. All its good dates at once. A weather check days before |
+| 2 | **My place, all year.** "I know the Lichtenberger Brücke. When is the sun or moon behind the tower, and will it be clear?" | The year's dates from one spot, but hidden: Stand here → More → Dates. New: the best of them into the calendar at once, each with a weather check three days before (#31) | Saving the place (#32). Dates that are easier to find |
 | 3 | **Fixed dates.** "I am in Berlin from 10 to 14 March" or "the client needs it by May" | One day at a time | A list over a range of dates, best first |
 | 4 | **The day before.** "It is on my list for tomorrow. Do I set the alarm for 5?" | The verdict, if one opens the app and finds the shot again | One tap from the reminder to the verdict |
 | 5 | **On site.** "I stand here. Is it the right spot, and to the second?" | The view from here, the clock to 5 seconds, directions | Works; a real photo as proof is still missing (#3) |
@@ -54,6 +54,11 @@ passes with the disc at least 0.8° up, compared with the cloud of that hour.
 
 So a list of the next three days is no use here. The date has to find the photographer.
 
+**Trying this scenario found a fault.** From this very spot the planner said "Buildings hide all 12
+dates", although it sees the tower. It had checked with an old height of the bridge's deck. Fixed;
+it now gives 14 January 23:35, 21 February 06:58, 8 April 19:36 and more. The first two match the
+dates worked out separately for `docs/shoot-sheet-2026-12.md`.
+
 ### The weather is worth checking three days before, not a week
 
 How often it turned out clear when the forecast said clear (ECMWF, Berlin, 1 October to 20 December
@@ -64,7 +69,7 @@ How often it turned out clear when the forecast said clear (ECMWF, Berlin, 1 Oct
 | 31 % | 47 % | 57 % | 62 % | 71 % |
 
 A week ahead says next to nothing. Three days ahead is a fair "keep it free". The evening before is
-the decision. A verdict shown 16 days ahead, as the app does now, looks surer than it is.
+the decision. Beyond three days the year's dates and the opened shot now say "still uncertain".
 
 ### Near me is a real filter, not an empty one
 
@@ -98,11 +103,11 @@ for D exists somewhere. Whether our users have it is open.
 |---|---|---|---|---|
 | **A. Near me:** 2, 5 or 10 km from where you are or from a place | 1 | No | No | No. The position stays on the phone |
 | **B. My places:** save a spot, see its next good dates first | 2, 4 | No | No | No |
-| **C. Dates into the calendar:** all good dates of a place, each with "check the weather" three days before; the entry opens the verdict | 2, 3, 4 | No | No | No |
+| **C. Dates into the calendar (built, #31):** the best dates of a place, each with "check the weather" three days before; the entry opens the verdict | 2, 3, 4 | No | No | No |
 | **D. It tells me by itself:** a message when a date of my place turns clear | 2, 4 | No, but we would store a place and an address for messages | A page on the Home Screen is enough | **Yes** |
 | **E. App in the stores** | No scenario of its own | – | Yes | – |
 
-**Order: A and C first, then B. D only if C is used. E only if D is wanted and does not work as a web page.**
+**Order: C is built. A next (#30), then B (#32). D only if C is used. E only if D is wanted and does not work as a web page.**
 
 Why C before B: iPhone Safari may delete what a page has stored after seven days of use without a
 visit to it ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). A

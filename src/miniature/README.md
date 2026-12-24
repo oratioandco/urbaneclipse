@@ -581,3 +581,15 @@ Leaving eye level brings the map to the spot (`eyeLevel.js` `mapOnSpot`): same a
 of what the panel leaves free, no wider than 1.5 km. A closer view stays as close.
 
 Checks: `tests/unit/where.test.ts`, and in the browser `scripts/usertest/whereami.mjs`.
+
+## Dates into the calendar
+
+`calendarFile.js` (pure) writes the iCalendar files. "Add to calendar" in the Go-there menu gives the
+view's own entry; the button under "Best from here" (`fromHereView.js` `toCalendar`) gives the best
+dates of the spot. Of a run of neighbouring days one goes in and its entry names the others. Each
+date brings a second entry, "Check the weather", three days before at 18:00 Berlin time, whose link
+opens the shot with its verdict. The id is made of shot, Berlin day and place, so the same dates
+added again have the same ids; whether a calendar then replaces or doubles them is the calendar's
+doing. In the year's list and on an opened shot, a verdict more than three days ahead says "still uncertain" (`verdict.js`).
+
+Checks: `tests/unit/calendarFile.test.ts`, and in the browser `scripts/usertest/calendar.mjs`.

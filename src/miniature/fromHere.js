@@ -126,6 +126,8 @@ export function asShot(found) {
     // card is made again from the link itself (`shotFromKey`).
     fromHere: true,
     go: found.go,
+    // Which way it opens, and at what instant: for the calendar's link (calendarFile.js).
+    view: found.view ?? null,
   };
   if (!street) {
     shot.target = target;
@@ -224,6 +226,18 @@ export function highlights(shots, now, { max = 3, gradeOf = () => null } = {}) {
     }
   }
   return chosen.sort((a, b) => a.t - b.t);
+}
+
+/** The other days a shot comes back on without a gap, in time order: its run (calendarFile.js names them). */
+export function restOfRun(shots, shot) {
+  const series = shots.filter((s) => s.series === shot.series).sort((a, b) => a.t - b.t);
+  const at = series.indexOf(shot);
+  const near = (a, b) => b && Math.abs(a.t - b.t) <= NEXT_DAY_MS;
+  let from = at;
+  let to = at;
+  while (near(series[from], series[from - 1])) from--;
+  while (near(series[to], series[to + 1])) to++;
+  return series.slice(from, to + 1).filter((s) => s !== shot);
 }
 
 const monthKey = (t) => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }).slice(0, 7);
