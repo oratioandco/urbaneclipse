@@ -30,7 +30,11 @@ const marker = () =>
 
 await plan(page, 'date=2027-02-20', { wait: 3000 });
 const before = await marker();
-await page.evaluate(() => [...document.querySelectorAll('#panel button.shotcard')].find((b) => b.offsetParent && /Transvaal|down/i.test(b.textContent)).click());
+// In a day's row the first tap moves the time to the shot, the second opens it.
+for (const pause of [1500, 0]) {
+  await page.evaluate(() => [...document.querySelectorAll('#panel button.shotcard')].find((b) => b.offsetParent && /Transvaal|down/i.test(b.textContent)).click());
+  await page.waitForTimeout(pause);
+}
 await eye(true);
 await page.waitForTimeout(2500);
 const said = await words();

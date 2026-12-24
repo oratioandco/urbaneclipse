@@ -49,3 +49,14 @@ export function moonOfDay(date) {
   const times = moonTimesBetween(from, to, FERNSEHTURM.lat, FERNSEHTURM.lon);
   return { rise: times.rise ? times.rise.getTime() : null, set: times.set ? times.set.getTime() : null };
 }
+
+/**
+ * Which list the panel opens on: 'plan', the coming three days, or 'shoot', the chosen day.
+ * A link with a spot, a look or `view=day` is about its day, and so is one to a day still to
+ * come. The planner writes the date into its own address, so today's date there says nothing,
+ * and a day gone by is mostly yesterday's tab loaded again: that person wants the coming days.
+ * `date` is the day the planner took from the link, which is today when the link's was no date.
+ */
+export function openingList(params, date, today) {
+  return params.get('at') || params.get('look') || params.get('view') === 'day' || date > today ? 'shoot' : 'plan';
+}
