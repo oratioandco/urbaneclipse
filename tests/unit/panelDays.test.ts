@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, berlinDate, berlinDay, dayEndOf, daysFrom, moonOfDay, phaseStops, wallMinute, wallShare } from '../../src/miniature/dayMath.js';
+import { addDays, berlinDate, berlinDay, dayEndOf, daysFrom, moonOfDay, openingList, phaseStops, wallMinute, wallShare } from '../../src/miniature/dayMath.js';
 import { startDate, wallToInstant } from '../../src/miniature/berlinClock.js';
 import { shotSky } from '../../src/miniature/verdict.js';
 
@@ -104,3 +104,23 @@ describe('the day a link opens at', () => {
   });
 });
 
+
+describe('the list the panel opens on', () => {
+  const opens = (query: string, today = '2026-12-24') => {
+    const params = new URLSearchParams(query);
+    return openingList(params, startDate(params.get('date'), today), today);
+  };
+
+  it('is the linked day for a day still to come', () => {
+    expect(opens('date=2027-01-21')).toBe('shoot');
+    expect(opens('date=2026-12-25&t=1200')).toBe('shoot');
+  });
+
+  it('is the coming days without a date, with today, with a day gone by, or with no real date', () => {
+    for (const query of ['', 'date=2026-12-24', 'date=2026-12-23', 'date=2027-02-30', 'date=soon']) expect(opens(query), query).toBe('plan');
+  });
+
+  it('is the day for a link with a spot, a look or view=day, whatever the date', () => {
+    for (const query of ['at=52.5,13.4', 'look=52.5,13.4', 'view=day', 'at=52.5,13.4&date=2026-12-23']) expect(opens(query), query).toBe('shoot');
+  });
+});

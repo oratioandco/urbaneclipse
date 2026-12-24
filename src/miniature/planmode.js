@@ -9,11 +9,11 @@ import { sampleBody } from '../lib/bodyPosition.ts';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { phaseName } from '../lib/moonPhase.ts';
 import { getMoonIllumination } from 'suncalc';
-import { dayEndOf, daysFrom, moonOfDay, wallMinute } from './dayMath.js';
+import { dayEndOf, daysFrom, moonOfDay, openingList, wallMinute } from './dayMath.js';
 import { streetMomentsOfDay, withoutContinued } from './dayShots.js';
 import { GRADE_WEIGHT, moreStreets, PER_DAY, pickTop } from './spectacle.js';
 import { shotCard } from './shotCard.js';
-import { formatClock, weekdayShort } from './time.js';
+import { formatClock, formatDay, weekdayShort } from './time.js';
 import { params } from './config.js';
 import { cloudsAt, cloudsFor, forecastReach, visibilityAt } from './weather.js';
 import { countdown, shotVerdict } from './verdict.js';
@@ -94,7 +94,18 @@ for (const chip of planHead.querySelectorAll('[data-filter]')) {
 // the coming days. On a timeout, so the first paint (and the city fetches) are not stuck
 // behind the three days of alignment math.
 // `view=day` opens the day view outright (a link to one day's light; the measuring scripts).
-setTimeout(() => setPanelMode(params.get('at') || params.get('look') || params.get('view') === 'day' ? 'shoot' : 'plan'), 0);
+// So does a link to the map on another day: with the coming days beside it, the map showed
+// 21 January, the list this week, and nothing on the screen named the day of the map.
+setTimeout(() => setPanelMode(openingList(params, dateInput.value, svDate(Date.now()))), 0);
+
+/** Under the coming three days, when the map is on another day: which one, and a tap opens it. */
+const otherDay = document.getElementById('other-day');
+otherDay.addEventListener('click', () => setPanelMode('shoot'));
+function showOtherDay() {
+  const within = daysFrom(svDate(realToday()), DAYS).some((day) => day.date === dateInput.value);
+  otherDay.hidden = within;
+  if (!within) otherDay.textContent = `The map shows ${formatDay(dayStart())}. Open that day`;
+}
 
 // The afternoon moves under an open panel: today's now-marker drifts and shots pass, so
 // re-grade on a slow beat, and keep the countdown honest in between.
@@ -254,6 +265,7 @@ export function renderPlanCards() {
     : switchedOff() ? `No shots to show: ${switchedOff()} switched off` : 'Nothing lines up in the next three days';
   renderPeek(next, now, nextSentence);
   if (document.body.dataset.mode !== 'plan') return;
+  showOtherDay();
   const flyTo = (row, from, open = openShot) => {
     // The flight presets the slider to the shot's minute, on the shot's day: bring the day
     // along first, or setMinute clamps a Tomorrow shot into tonight.

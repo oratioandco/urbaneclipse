@@ -235,6 +235,7 @@
       .viewbar .daynav { flex: 1 1 232px; min-width: 0; justify-content: flex-end; }
       .viewbar .daypick { flex: 0 1 auto; min-width: 0; overflow: hidden; }
       .viewbar #day-label { overflow: hidden; text-overflow: ellipsis; }
+      .viewbar .has-year #day-week, .viewbar .daypick:has(.has-year) svg { display: none; }
       body[data-mode='plan'] .viewbar .tabs { flex: 1; }
       body:not([data-eye='true']) .dayview { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'shots shots' 'timeline timeline' 'clock readout' 'nav nav'; column-gap: 6px; align-items: center; }
       body:not([data-eye='true']) .dayview > .shots { grid-area: shots; }
@@ -385,6 +386,8 @@
       #daylist > p, #plancards > p { margin: 4px 6px; }
       .shots-row:has(> p) { min-height: 40px; }
       #plan-head { display: flex; align-items: center; gap: var(--gap); flex-wrap: wrap; }
+      .other-day { justify-self: start; min-height: var(--control-s); padding: 0 12px; border: 0; border-radius: calc(var(--control-s) / 2); background: var(--field); color: var(--ink); font: 600 var(--text-s) ui-sans-serif, system-ui, sans-serif; text-align: left; cursor: pointer; }
+      .other-day[hidden] { display: none; }
       #moon-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; }
       #moon-head-text .ue-icon { display: inline-block; vertical-align: -3px; margin-right: 1px; }
       #moon-head-text { font-size: var(--text-s); color: var(--muted); font-variant-numeric: tabular-nums; }

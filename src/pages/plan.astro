@@ -183,7 +183,7 @@ import { CONTACT_EMAIL } from '../lib/contact';
             <div class="daynav">
               <button id="prev-day" type="button" data-control="prev-day" data-icon-size="18"></button>
               <label class="daypick" data-icon="calendar" data-icon-size="16">
-                <span id="day-label"></span>
+                <span id="day-label"><span id="day-week"></span><span id="day-date"></span></span>
                 <input id="date" type="date" aria-label="Choose a date" />
               </label>
               <button id="today" type="button" hidden>Today</button>
@@ -226,6 +226,7 @@ import { CONTACT_EMAIL } from '../lib/contact';
                 <button type="button" data-filter="moon" aria-pressed="false">Moon</button>
               </div>
             </div>
+            <button id="other-day" class="other-day" type="button" hidden></button>
             <div id="sparkstrip" role="group" aria-label="The next three days at a glance: light, cloud, and when the shots fall"></div>
           </section>
           <div class="camera-rows" id="camera-rows">
