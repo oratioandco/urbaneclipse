@@ -590,6 +590,6 @@ dates of the spot. Of a run of neighbouring days one goes in and its entry names
 date brings a second entry, "Check the weather", three days before at 18:00 Berlin time, whose link
 opens the shot with its verdict. The id is made of shot, Berlin day and place, so the same dates
 added again have the same ids; whether a calendar then replaces or doubles them is the calendar's
-doing. In the year's list and on an opened shot, a verdict more than three days ahead says "still uncertain" (`verdict.js`).
+doing. In the year's list and in the day view a verdict more than three days ahead says "still uncertain" (`verdict.js`); the ticket of an opened shot has no room for it and shows the word alone.
 
 Checks: `tests/unit/calendarFile.test.ts`, and in the browser `scripts/usertest/calendar.mjs`.

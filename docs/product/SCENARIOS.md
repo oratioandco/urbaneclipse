@@ -69,7 +69,7 @@ How often it turned out clear when the forecast said clear (ECMWF, Berlin, 1 Oct
 | 31 % | 47 % | 57 % | 62 % | 71 % |
 
 A week ahead says next to nothing. Three days ahead is a fair "keep it free". The evening before is
-the decision. Beyond three days the year's dates and the opened shot now say "still uncertain".
+the decision. Beyond three days the year's dates now say "still uncertain"; an opened shot does not yet.
 
 ### Near me is a real filter, not an empty one
 
