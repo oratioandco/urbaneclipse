@@ -25,6 +25,7 @@ export const CONTROL_NAMES = [
   { key: 'photographer', id: 'photographer', icon: 'stand', tip: 'Stand here', name: 'Stand here: drag onto the map, or tap to stand in the middle' },
 
   // Top left
+  { key: 'search', id: 'place-open', icon: 'search', tip: 'Find a place', name: 'Find a place: type a street, bridge, square or park' },
   { key: 'back', id: 'back', icon: 'arrow-left', tip: 'Back to the map', name: 'Back to the map' },
   { key: 'takeoff', id: 'takeoff', icon: 'drone', tip: 'Drone view', name: 'Take off: see this spot from a drone, up to 120 metres' },
   { key: 'land', id: 'takeoff', icon: 'walk', tip: 'Back on foot', name: 'Land: return to eye level on foot' },

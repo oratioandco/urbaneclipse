@@ -298,6 +298,3 @@ export function setDates(open) {
 }
 
 toggle.addEventListener('click', () => setDates(document.body.dataset.dates !== 'open'));
-// On touch screens the keyboard hint is hidden, which leaves room beside the heading: the
-// button goes there rather than taking a line of its own.
-if (matchMedia('(pointer: coarse)').matches) document.getElementById('facing').after(toggle);

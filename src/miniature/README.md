@@ -405,7 +405,7 @@ what tells this shot from its neighbours (`shotWhat`): "Sun · 5.3 km SE" at the
 
 ### From here: the year from where you stand
 
-At eye level, "Dates" (behind "More" on the ticket) searches the next twelve months from the
+At eye level, "Dates" (right beside the spot's name at the top of the ticket) searches the next twelve months from the
 spot you stand on: the street you are in, the sun and moon behind the TV tower, and behind the
 Viktoria and the quadriga (`targets.js`). For those two the search asks, from the spot, the
 day list's own three questions (`landmarkStands.ts`): is the disc on the figure's height band
@@ -581,6 +581,22 @@ Leaving eye level brings the map to the spot (`eyeLevel.js` `mapOnSpot`): same a
 of what the panel leaves free, no wider than 1.5 km. A closer view stays as close.
 
 Checks: `tests/unit/where.test.ts`, and in the browser `scripts/usertest/whereami.mjs`.
+
+## Finding a place, and long-pressing the map
+
+"Find a place" on the map (`placeSearch.js`, pure matching in `places.js`) combines the street
+labels of `map.json`, surveyed vantages (`vantages.ts`), and `public/streets/places.json`
+(squares, bridges, parks, landmarks, stations and districts built offline from OpenStreetMap by
+`scripts/build_places_osm.mjs`, under 100 KB, ODbL 1.0). Nothing typed leaves the browser or is
+stored. Same-named places more than 1.2 km apart stay separate rows, told apart by distance and
+direction from the TV tower, and Enter never chooses silently among them. Picking a place stands
+there facing the tower, with "Dates" one tap away on the ticket.
+
+On the map, holding a finger or primary button still for 500 ms (`longPress.js`, wired in
+`pointer.js`) marks the ground spot and offers "Stand here"; a tap, drag or two-finger pinch does
+not trigger it. Places or points outside the 9 km model say so in words and leave the view as it was.
+
+Checks: `tests/unit/places.test.ts`, and in the browser `scripts/usertest/places.mjs`.
 
 ## Dates into the calendar
 

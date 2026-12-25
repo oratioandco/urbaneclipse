@@ -9,18 +9,24 @@ import { sampleBody } from '../lib/bodyPosition.ts';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { drawPhotographer } from './overlay.js';
 import { bodyIcon } from './bodyAt.js';
+import { icon } from './icons.js';
 import { formatClock } from './time.js';
 import { towerItems } from './chrome.js';
 import { instant, setFine, setMinute } from './clock.js';
 import { BODY_NAME, face } from './eclipse.js';
 import { enterEye, fullFrame, look } from './eyeLevel.js';
+import { createLongPress } from './longPress.js';
+import { fromTowerWords } from './places.js';
+import { standFacingTower } from './placeSearch.js';
 import { controls, eyeCamera, overview, renderer } from './render.js';
+import { cityUniforms } from './shading.js';
 import { clearView, confirmedSpotAlong, fineAlong, groundUnder, standable, standLift } from './sightlines.js';
 import { shotClear, shotShare, treesClear } from './shotVisibility.js';
 import { params } from './config.js';
 import { EYE_HEIGHT } from './towerShots.js';
 import { toast } from './share.js';
 import { openTowerStreet } from './towerStreetsLayer.js';
+import { streetAt } from './whereabouts.js';
 import { app, invalidate, toDirection } from './state.js';
 
 const tool = document.getElementById('photographer');
@@ -90,15 +96,62 @@ tool.addEventListener('pointerdown', (event) => {
   addEventListener('pointercancel', dragEnd);
 });
 
-// Taps on the overlay: the pills turn the view toward their body, the marker goes back down.
+// Taps and long presses on the overlay: the pills turn the view toward their body, the marker
+// goes back down, and a long press on the map offers "Stand here" at that point.
 app.taps = [];
+app.holdSpot = null;
 let press = null;
-renderer.domElement.addEventListener('pointerdown', (event) => {
-  press = { x: event.clientX, y: event.clientY };
-});
 const viewHere = document.getElementById('viewhere');
 let viewTarget = null;
 app.liveStreets = [];
+
+const escapeHtml = (s) =>
+  String(s ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+
+const mapHold = createLongPress({
+  onHold({ x, y }) {
+    if (app.camera !== overview || app.drag) return;
+    const point = groundUnder(x, y);
+    const half = (cityUniforms.uHalf.value || 9400) - 100;
+    if (!point || Math.abs(point.x) > half || Math.abs(point.z) > half) {
+      showViewHere(null);
+      const where = point ? ` is ${fromTowerWords(point.x, point.z)},` : ' is';
+      toast(`That spot${where} outside the ${Math.round(half / 1000)} km model.`, 4500);
+      return;
+    }
+    const label = streetAt(point.x, point.z) || fromTowerWords(point.x, point.z).replace(' of the TV tower', '');
+    showViewHere({ kind: 'stand', x: point.x, y: point.y, z: point.z, label }, x, y);
+  },
+});
+
+renderer.domElement.addEventListener('pointerdown', (event) => {
+  if (viewTarget?.kind === 'stand') showViewHere(null);
+  press = { x: event.clientX, y: event.clientY };
+  mapHold.down({
+    pointerId: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    button: event.button ?? 0,
+    isPrimary: event.isPrimary !== false,
+    enabled: app.camera === overview && !app.drag,
+  });
+});
+renderer.domElement.addEventListener('pointermove', (event) => {
+  mapHold.move({ pointerId: event.pointerId, x: event.clientX, y: event.clientY });
+});
+renderer.domElement.addEventListener('pointercancel', (event) => {
+  mapHold.cancel({ pointerId: event.pointerId });
+  press = null;
+});
+renderer.domElement.addEventListener('wheel', () => {
+  mapHold.reset();
+  if (viewTarget?.kind === 'stand') showViewHere(null);
+}, { passive: true });
+addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && viewTarget?.kind === 'stand') {
+    showViewHere(null);
+  }
+});
 
 /** The closest point on a ground segment to (x, z), and how far away it is. */
 function nearestOnSegment(a, b, x, z) {
@@ -141,8 +194,22 @@ function viewableAt(clientX, clientY) {
 
 export function showViewHere(target, clientX, clientY) {
   viewTarget = target;
+  const nextHold = target?.kind === 'stand' ? { x: target.x, y: target.y, z: target.z } : null;
+  if (Boolean(app.holdSpot) !== Boolean(nextHold) || (nextHold && (app.holdSpot?.x !== nextHold.x || app.holdSpot?.z !== nextHold.z))) {
+    app.holdSpot = nextHold;
+    invalidate();
+  }
   viewHere.hidden = !target;
   if (!target) return;
+  if (target.kind === 'stand') {
+    viewHere.innerHTML = `${icon('stand', { size: 18 })}Stand here${target.label ? ` <small>${escapeHtml(target.label)}</small>` : ''}`;
+    const width = viewHere.offsetWidth || 180;
+    const height = viewHere.offsetHeight || 36;
+    const above = clientY - height - 22;
+    viewHere.style.left = `${Math.min(innerWidth - width - 8, Math.max(8, clientX - width / 2))}px`;
+    viewHere.style.top = `${above >= 8 ? above : Math.min(innerHeight - height - 8, clientY + 22)}px`;
+    return;
+  }
   const what = target.kind === 'street' ? target.moment.view.name : `${BODY_NAME[target.body]} & tower`;
   viewHere.innerHTML = `${bodyIcon(target.body, target.t ?? instant().getTime(), { size: 16 })}View from here <small>${what} \u00b7 ${formatClock(target.t)}</small>`;
   // Centred on the pointer, so a click where it already is lands on the button.
@@ -152,6 +219,7 @@ export function showViewHere(target, clientX, clientY) {
   viewHere.style.top = `${Math.max(8, clientY - height / 2)}px`;
 }
 viewHere.addEventListener('pointerleave', (event) => {
+  if (viewTarget?.kind === 'stand') return;
   // Off the button and off any line: let it go.
   if (!viewableAt(event.clientX, event.clientY)) showViewHere(null);
 });
@@ -174,6 +242,11 @@ viewHere.addEventListener('click', () => {
   const target = viewTarget;
   if (!target) return;
   viewTarget = null;
+  if (target.kind === 'stand') {
+    showViewHere(null);
+    standFacingTower(target.x, target.z, { label: target.label });
+    return;
+  }
   // The search can take a moment among dense blocks; say so, and let that show before it runs.
   viewHere.innerHTML = `${bodyIcon(target.body, target.t ?? instant().getTime(), { size: 16 })}Finding a clear view\u2026`;
   setTimeout(() => goViewHere(target), 30);
@@ -323,6 +396,7 @@ renderer.domElement.addEventListener('pointermove', (event) => {
   const { clientX, clientY } = event;
   hoverFrame = requestAnimationFrame(() => {
     hoverFrame = 0;
+    if (viewTarget?.kind === 'stand') return;
     const target = viewableAt(clientX, clientY);
     renderer.domElement.style.cursor = target ? 'pointer' : '';
     // Keep the button while the pointer heads for it.
@@ -334,6 +408,11 @@ renderer.domElement.addEventListener('pointerleave', () => {
 });
 
 renderer.domElement.addEventListener('pointerup', (event) => {
+  if (mapHold.up({ pointerId: event.pointerId })) {
+    press = null;
+    swallowClick();
+    return;
+  }
   if (!press || Math.hypot(event.clientX - press.x, event.clientY - press.y) > 5) return;
   const hit = tapAt(app.taps, event.clientX, event.clientY);
   // A tap on a line or a lit street offers the view from there, as hovering does with a mouse;
