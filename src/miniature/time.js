@@ -12,6 +12,11 @@ const hourOnly = new Intl.DateTimeFormat(undefined, { hour: uses12h ? 'numeric' 
 /** An instant, as a Berlin wall-clock time. */
 export const formatClock = (t) => clock.format(new Date(t));
 const clockSeconds = new Intl.DateTimeFormat(undefined, { hour: uses12h ? 'numeric' : '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/Berlin' });
+/** Whether the viewer's own clock shows another time than Berlin's: then a time needs its place said. */
+export const awayFromBerlin = (t = Date.now(), zone = undefined) => {
+  const at = (timeZone) => new Date(t).toLocaleString('sv-SE', { timeZone });
+  return at(zone) !== at('Europe/Berlin');
+};
 /** The same to the second, for the moment of a pass. */
 export const formatSeconds = (t) => clockSeconds.format(new Date(t));
 /** Minutes after local midnight, with seconds on request. */

@@ -62,6 +62,7 @@ export const ICONS = {
   set: { d: 'M3.5 18.5h17M6.5 7l5.5 5.5L17.5 7', use: 'Sets at (moonset, sunset)' },
 
   // Map and view
+  search: { d: `${c(10.5, 10.5, 6.25)}M15 15l5.25 5.25`, mass: c(10.5, 10.5, 6.25), use: 'Find a place on the map' },
   layers: { d: 'M12 3.75l8.5 4.5-8.5 4.5-8.5-4.5z', mass: 'M12 3.75l8.5 4.5-8.5 4.5-8.5-4.5z', soft: 'M3.5 12.25l8.5 4.5 8.5-4.5M3.5 16.25l8.5 4.5 8.5-4.5', use: 'What the map shows' },
   locate: { d: 'M19.75 4.25L4 10.75l6.75 2.5 2.5 6.75z', use: 'Stand where you are' },
   compass: { d: `${RING}M12 6.75l2.4 5.25-2.4 5.25-2.4-5.25z`, solid: 'M12 6.75l2.4 5.25h-4.8z', use: 'Turn to face north; the filled half of the needle is north' },

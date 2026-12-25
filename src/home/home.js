@@ -16,16 +16,17 @@ import { drawShotFrame, shotCard } from '../miniature/shotCard.js';
 import { formatClock } from '../miniature/time.js';
 import { countdown, shotVerdict } from '../miniature/verdict.js';
 import { cloudsFor, forecastReach } from '../miniature/weather.js';
-import { answer, countsLine, dayLine, dayLink, groupDay, nextWorth, parseNow, planLink, threeDays, withoutContinued } from './grid.js';
+import { answer, berlinDate, countsLine, dayLine, dayLink, groupDay, lookAhead, nextWorth, parseNow, planLink, threeDays, withoutContinued } from './grid.js';
 import { dayShots, setTowerStreets, towerStreetShot } from '../miniature/dayShots.js';
 import { sampleBody } from '../lib/bodyPosition.ts';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { bestOf, isNight } from './grid.js';
-import { WORDS, deCard, deCountdown, langOf } from './words.js';
+import { WORDS, deCard, deClock, deCountdown, langOf } from './words.js';
 import { bodyState } from '../miniature/bodyAt.js';
 
 const root = document.getElementById('next-shots');
 const answerEl = root.querySelector('[data-answer]');
+const fetchedEl = root.querySelector('[data-fetched]');
 const list = root.querySelector('[data-list]');
 const toggle = root.querySelector('[data-skip-toggle]');
 // The page's language: `/` is English, `/de/` German (src/home/words.js).
@@ -51,6 +52,8 @@ const state = {
   days: [],
   shots: new Map(), // date -> rows of dayShots
   forecasts: new Map(), // date -> the day's forecast, null (failed), or 'none' (out of reach)
+  fetchedAt: new Map(), // date -> when its forecast arrived, on the real clock
+  ahead: null, // the search past the three days when they have nothing (grid.js `lookAhead`), or null
   shed: undefined, // undefined while loading, null when it failed
   sheds: {}, // the Siegessäule's and the Brandenburger Tor's viewsheds, by id; one that failed is absent
   views: undefined,
@@ -66,8 +69,7 @@ const el = (tag, className, text) => {
 };
 
 /** The verdict of a shot from its day's forecast, or which kind of none there is. */
-function rate(day) {
-  const forecast = state.forecasts.get(day.date);
+function rate(day, forecast = state.forecasts.get(day.date)) {
   // In English: verdict.js reads these, and the German card puts its own words on them.
   const missing = forecast === 'none' ? 'No forecast yet' : forecast === null ? 'No forecast' : 'Forecast loading';
   return (shot) => shotVerdict(forecast && forecast !== 'none' ? forecast : null, day.from, shot.t, { body: shot.body, distanceM: shot.distanceM, missing });
@@ -80,8 +82,42 @@ function forecastState() {
   return all.some((f) => f && f !== 'none') ? 'ok' : all.some((f) => f === null) ? 'failed' : 'none';
 }
 
+/** When the oldest forecast shown was fetched: "2:05 PM", with its day once that has passed. */
+function fetchedLine() {
+  const times = state.days.map((day) => state.fetchedAt.get(day.date)).filter(Boolean);
+  if (!times.length) return '';
+  const t = Math.min(...times);
+  const day = berlinDate(t) === berlinDate(Date.now()) ? '' : `${words.date(t)}, `;
+  return say.fetched(day + (lang === 'de' ? deClock(t) : formatClock(t)));
+}
+
+/** Nothing in the three days: look for the next day that could work, one at a time. */
+async function searchAhead() {
+  const search = (state.ahead = { status: 'searching' });
+  let before = state.shots.get(state.days.at(-1).date);
+  const found = await lookAhead({
+    now: clock(),
+    lang,
+    shotsOf: (day) => {
+      const rows = dayShots(day.from, { shed: state.shed, views: state.views ?? [], sheds: state.sheds });
+      const own = withoutContinued(rows, day.from, before);
+      before = rows;
+      return own;
+    },
+    forecastOf: async (day) => {
+      await nextFrame();
+      return forecastReach(day.date).ok ? cloudsFor(day.date, day.from) : 'none';
+    },
+    rateOf: rate,
+  });
+  // The days or the forecast were loaded anew meanwhile: that search counts, not this one.
+  if (state.ahead !== search) return;
+  state.ahead = found;
+  render();
+}
+
 /** A shot's card, as a link into the planner at that shot. */
-function card(rated, day, { hero = false, now } = {}) {
+function card(rated, day, { hero = false, now, tag = say.upNext } = {}) {
   const { shot, verdict } = rated;
   // A link: the card names itself (its day, time, shot and verdict) for a screen reader.
   const node = shotCard(shot, verdict, { size: 'card', tag: 'a', day: day.name, onStreet: (s) => location.assign(planLink(towerStreetShot(s))) });
@@ -94,7 +130,7 @@ function card(rated, day, { hero = false, now } = {}) {
     canvas.width = 1120;
     canvas.height = 840;
     drawShotFrame(canvas, shot, verdict);
-    node.querySelector('.sc-verdict').prepend(el('em', 'home-upnext', say.upNext));
+    node.querySelector('.sc-verdict').prepend(el('em', 'home-upnext', tag));
     const time = node.querySelector('.sc-time');
     time.textContent = `${day.i === 0 ? '' : `${day.name} `}${lang === 'de' ? deCard(shot, verdict).time : formatClock(shot.t)}`;
     time.append(el('small', 'home-eta', etaOf(shot.t, now)));
@@ -154,11 +190,18 @@ function render() {
   const groups = state.days.map((day) => groupDay(day, state.shots.get(day.date), rate(day), now));
   const forecast = forecastState();
   const next = nextWorth(groups);
-  state.hero = next;
   root.dataset.state = 'ready';
   root.dataset.forecast = forecast;
   // Without the viewshed and the streets nothing is known: that is not "nothing lines up".
   const blind = state.shed === null && state.views === null;
+  // Only once every forecast is in: until then a day may still turn out to be worth it.
+  const empty = !blind && !next && forecast !== 'loading';
+  if (empty && !state.ahead) searchAhead();
+  const ahead = empty ? state.ahead : null;
+  root.dataset.ahead = ahead?.status ?? 'off';
+  state.hero = next ?? ahead?.rated ?? null;
+  fetchedEl.textContent = fetchedLine();
+  fetchedEl.hidden = !fetchedEl.textContent;
   answerEl.textContent = blind ? say.blind : answer(groups, forecast === 'none' ? 'failed' : forecast, lang);
 
   const skipped = groups.reduce((sum, g) => sum + g.skipped.length, 0);
@@ -184,7 +227,19 @@ function render() {
   }
   if (next) nodes.push(card(next, next.day, { hero: true, now }));
 
-  for (const group of blind ? [] : groups) {
+  if (ahead?.status === 'found') {
+    // Above the card: under it, a laptop's first screen showed the green "Go" without the caveat.
+    nodes.push(el('p', 'home-ahead', ahead.rated.verdict.grade ? say.aheadRated : say.aheadUnrated));
+    nodes.push(card(ahead.rated, ahead.day, { hero: true, now, tag: say.nextChance }));
+  } else if (ahead?.status === 'searching') nodes.push(el('p', 'home-note', say.aheadSearching));
+  else if (ahead?.status === 'failed') {
+    const note = el('p', 'home-note', say.aheadFailed);
+    note.append(button(say.tryAgain, loadForecasts));
+    nodes.push(note);
+  }
+
+  // Three days with nothing are said once, in the answer above, not in three empty boxes.
+  for (const group of blind || (empty && !state.showSkipped) ? [] : groups) {
     const section = el('section', 'home-day');
     const heading = el('h3', 'home-day-name', group.name);
     const small = el('small', '', [group.name === group.weekday ? '' : group.weekday, countsLine(group, lang)].filter(Boolean).join(' · '));
@@ -232,6 +287,7 @@ function render() {
 
 /** The forecast of each of the three days; a failed day says so and can be tried again. */
 function loadForecasts() {
+  state.ahead = null;
   for (const day of state.days) {
     const had = state.forecasts.get(day.date);
     if (had && had !== 'none') continue;
@@ -242,6 +298,7 @@ function loadForecasts() {
     state.forecasts.delete(day.date);
     cloudsFor(day.date, day.from).then((forecast) => {
       state.forecasts.set(day.date, forecast ?? null);
+      if (forecast) state.fetchedAt.set(day.date, Date.now());
       render();
     });
   }
@@ -265,6 +322,7 @@ async function computeShots() {
 /** The viewshed and the streets, then the shots. Either may fail without taking the other along. */
 async function loadCity() {
   root.dataset.state = 'loading';
+  state.ahead = null;
   const [shed, views, towerStreets, ...landmarks] = await Promise.allSettled([
     loadViewshed(),
     loadStreets(),

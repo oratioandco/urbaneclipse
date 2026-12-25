@@ -5,7 +5,8 @@
  * month, every entry the one shot card (shotCard.js) with the frame drawn for its minute.
  *
  *   begin(groups, again)   a search has started: `[{ id, heading }]`, one per thing searched;
- *                          `again` starts it over
+ *                          `again` starts it over; `caveat` is a sentence said above the answer;
+ *                          `spot` is where it stands, `{ lat, lon, place, fly }`, for the calendar
  *   progress(share)        how far the year's search is, 0 to 1
  *   result(id, found)      a group is done: `{ heading, shots, notes }` (shots as dates.js finds
  *                          them), or `{ heading, failed }` with why it could not be searched
@@ -15,7 +16,7 @@
  * picking a shot does what its date did before (`go`: day, time, turn to face it) and puts
  * its card on the ticket, so the link and the calendar entry name it.
  */
-import { asShot, byMonth, countWords, gatherNotes, highlights, rowWhen, shownShots, weekdayApart } from './fromHere.js';
+import { asShot, byMonth, countWords, gatherNotes, highlights, restOfRun, rowWhen, shownShots, weekdayApart } from './fromHere.js';
 import { shotCard } from './shotCard.js';
 import { emptyNote, shotRow, showTicket } from './daylist.js';
 import { SHORTEST_NAME } from './landmarkShots.js';
@@ -27,6 +28,10 @@ import { icon } from './icons.js';
 import { formatClock, formatDay } from './time.js';
 import { shotVerdict } from './verdict.js';
 import { cloudsFor, forecastReach } from './weather.js';
+import { calendar, shotEvents } from './calendarFile.js';
+import { camera as cameraFormat } from './eye.js';
+import { look } from './eyeLevel.js';
+import { saveCalendar, toast } from './share.js';
 import { invalidate } from './state.js';
 
 const list = document.getElementById('dates');
@@ -42,9 +47,10 @@ const pending = () => [...search.groups.values()].filter((g) => !g.done);
 const allShots = () => [...search.groups.values()].flatMap((g) => g.shots);
 
 /** A search has started: show that, and what is being looked for. */
-export function begin(groups, again = null) {
-  search = { groups: new Map(groups.map((g) => [g.id, { ...g, done: false, shots: [], notes: [] }])), again, share: 0, picked: null, verdicts: new Map() };
+export function begin(groups, again = null, caveat = null, spot = null) {
+  search = { spot, groups: new Map(groups.map((g) => [g.id, { ...g, done: false, shots: [], notes: [] }])), again, caveat, share: 0, picked: null, verdicts: new Map() };
   list.querySelector('.dates-again')?.remove();
+  list.removeAttribute('data-stale');
   list.scrollTop = 0;
   render();
 }
@@ -63,7 +69,7 @@ export function progress(share) {
 export function result(id, found) {
   const group = search?.groups.get(id);
   if (!group) return;
-  Object.assign(group, { done: true, failed: found.failed ?? null, heading: found.heading ?? group.heading, notes: found.failed ? [`Could not search: ${found.failed}`] : (found.notes ?? []), shots: (found.shots ?? []).map((s) => asShot({ ...s, group: found.heading ?? group.heading })) });
+  Object.assign(group, { done: true, failed: found.failed ?? null, heading: found.heading ?? group.heading, hidden: found.hidden ?? 0, notes: found.failed ? [`Could not search: ${found.failed}`] : (found.notes ?? []), shots: (found.shots ?? []).map((s) => asShot({ ...s, group: found.heading ?? group.heading })) });
   render();
   if (!pending().length) forecasts(search);
 }
@@ -153,6 +159,43 @@ function switches() {
   return group;
 }
 
+/** How many dates go into the calendar, as chosen last on this visit. */
+let wanted = 6;
+/**
+ * The best dates into the calendar at once: one of each run of neighbouring days (its entry names
+ * the others), each with an entry three days before to check the weather (calendarFile.js).
+ */
+function toCalendar(shown, now) {
+  const ahead = shown.filter((s) => s.t > now);
+  const gradeOf = (shot) => search.verdicts.get(shot)?.grade ?? null;
+  const most = highlights(ahead, now, { max: Infinity, gradeOf }).length;
+  if (!most || !search.spot) return null;
+  const box = el('div', 'fh-cal');
+  const button = Object.assign(el('button', 'pill'), { type: 'button' });
+  const pick = el('select', '');
+  pick.setAttribute('aria-label', 'How many dates');
+  for (const n of [3, 6, 12, 24].filter((step) => step < most).concat(most)) pick.append(new Option(n === most ? `all ${n}` : `best ${n}`, String(n)));
+  pick.value = String([...pick.options].map((o) => Number(o.value)).find((n) => n >= Math.min(wanted, most)));
+  const say = () => (button.innerHTML = `${icon('calendar', { size: 16 })}<span>Add ${pick.value} to calendar</span>`);
+  say();
+  pick.addEventListener('change', () => {
+    wanted = Number(pick.value);
+    say();
+  });
+  button.addEventListener('click', () => {
+    const at = Date.now();
+    const spot = { ...search.spot, lens: look.lens, cam: cameraFormat.format.id, base: `${location.origin}${location.pathname}` };
+    const chosen = highlights(ahead, at, { max: Number(pick.value), gradeOf });
+    const events = chosen.flatMap((shot) => shotEvents(shot, spot, at, restOfRun(ahead, shot)));
+    saveCalendar(calendar(events, at), `${chosen.length}-dates`);
+    const checks = events.length - chosen.length;
+    toast(`Calendar file ready: ${chosen.length} date${chosen.length === 1 ? '' : 's'}${checks ? `, ${checks} with a weather check` : ''}. Open it to add them`, 5000);
+  });
+  if (pick.options.length < 2) pick.hidden = true;
+  box.append(button, pick, el('small', 'muted', 'Each with a reminder 3 days before to check the weather'));
+  return box;
+}
+
 /** What the search had to say beside its dates, each under the name of what was searched. */
 function notes() {
   const box = el('div', 'fh-notes');
@@ -218,6 +261,7 @@ function render() {
     });
     head.append(size);
   }
+  const caveat = search.caveat ? [el('p', 'fh-caveat', search.caveat)] : [];
 
   if (!all.length) {
     const none = el('p', 'fh-none');
@@ -233,17 +277,22 @@ function render() {
     } else {
       // Nothing in the whole year: say so, and what the search knows about why.
       list.dataset.state = 'empty';
-      none.append(el('b', '', 'Nothing lines up from here in the next twelve months.'), ' Try a few steps along.');
+      // A date behind a house is not "nothing": a hundred metres on, the same street had 16 (user test, 23 December 2026).
+      const hidden = [...search.groups.values()].reduce((sum, g) => sum + (g.hidden ?? 0), 0);
+      if (hidden) none.append(el('b', '', `Buildings hide ${hidden === 1 ? 'the one date' : `all ${hidden} dates`} from this exact spot.`), ' Go back to the map and stand where the street is open towards the tower, or walk a little.');
+      else none.append(el('b', '', 'Nothing lines up from here in the next twelve months.'), ' Try a few steps along.');
     }
-    body.replaceChildren(head, none, notes());
+    body.replaceChildren(head, ...caveat, none, notes());
     return;
   }
   list.dataset.state = 'ready';
-  const parts = [head, switches()];
+  const parts = [head, ...caveat, switches()];
   if (!shown.length) parts.push(emptyNote());
   else {
     const picks = highlights(shown, now, { gradeOf: (shot) => search.verdicts.get(shot)?.grade ?? null });
     if (picks.length) parts.push(el('h4', 'plan-day', 'Best from here'), best(picks));
+    const cal = toCalendar(shown, now);
+    if (cal) parts.push(cal);
     // The whole year under them, the picked ones too: a row says what a card has no room for.
     for (const month of byMonth(shown)) {
       const rows = el('div', 'fh-month');

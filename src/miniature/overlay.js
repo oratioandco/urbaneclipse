@@ -153,6 +153,9 @@ function safeArea(bottomInset) {
   const topLeft = document.querySelector('.topleft');
   const box = topLeft && getComputedStyle(topLeft).display !== 'none' ? topLeft.getBoundingClientRect() : null;
   if (box?.height) area.top = Math.max(area.top, box.bottom + 8);
+  const placeSearch = document.getElementById('place-search');
+  const searchBox = placeSearch && getComputedStyle(placeSearch).display !== 'none' ? placeSearch.getBoundingClientRect() : null;
+  if (searchBox?.height && searchBox.left < 40) area.top = Math.max(area.top, searchBox.bottom + 8);
   // On a wide screen the panel stands at the left edge, not along the bottom.
   const side = document.getElementById('panel')?.getBoundingClientRect();
   if (side?.width && side.left < 40 && side.width < innerWidth / 2) area.left = Math.max(area.left, side.right + 8);
@@ -610,7 +613,7 @@ function drawHourRays(hourRays, project, night, bottomInset) {
     ctx.fillText(text, label.x, label.y + 0.5);
     // A finger's worth of height (36 px) around the 18 px label: neighbours' boxes may
     // overlap, and the tap goes to the nearest middle (pointer.js `tapAt`).
-    taps.push({ kind: 'path', label: true, x: label.x - width / 2 - 6, y: label.y - 18, w: width + 12, h: 36, body: ray.body, t: ray.t });
+    taps.push({ kind: 'path', label: text, x: label.x - width / 2 - 6, y: label.y - 18, w: width + 12, h: 36, body: ray.body, t: ray.t });
   }
   };
 }

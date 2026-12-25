@@ -142,8 +142,12 @@ setInterval(() => showDay(), 60_000);
 function showDay() {
   const [y, m, d] = dateInput.value.split('-').map(Number);
   const isToday = dateInput.value === todayInBerlin();
-  const label = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: y === new Date().getFullYear() ? undefined : 'numeric' });
-  document.getElementById('day-label').textContent = isToday ? `Today, ${label}` : label;
+  const part = (options) => new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
+  const otherYear = y !== new Date().getFullYear();
+  // The weekday by itself: beside a year there is no room for both ("Thu, 21 J…" on a phone).
+  document.getElementById('day-label').classList.toggle('has-year', otherYear);
+  document.getElementById('day-week').textContent = `${isToday ? 'Today, ' : ''}${part({ weekday: 'short' })}, `;
+  document.getElementById('day-date').textContent = part({ day: 'numeric', month: 'short', year: otherYear ? 'numeric' : undefined });
   // At eye level the date sits on the button for more dates.
   document.getElementById('dates-day').textContent = isToday ? 'Today' : formatDay(dateInput.value);
   document.getElementById('today').hidden = isToday;

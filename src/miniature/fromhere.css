@@ -24,6 +24,9 @@ body[data-eye='true'][data-dates='open'][data-dates-size='full'] .camera-rows > 
 #dates .fh-head .muted { flex: 1; min-width: 0; font-size: var(--text-s); }
 #dates .fh-size { width: var(--control-s); height: var(--control-s); }
 #dates .shotfilter { margin: 2px 0 6px; }
+#dates .fh-caveat { padding: 8px 10px; border-radius: 10px; background: var(--field); font-size: var(--text); }
+/* You have walked on: these are the dates of the spot before. */
+#dates[data-stale] .fh-body { opacity: 0.4; }
 #dates p { margin: 4px 0 8px; font-size: var(--text-s); line-height: 1.35; }
 #dates .plan-day { margin: 10px 0 4px; }
 
@@ -31,6 +34,12 @@ body[data-eye='true'][data-dates='open'][data-dates-size='full'] .camera-rows > 
 #dates .fh-best { --shot-aspect: 3 / 4; padding-bottom: 2px; min-height: 0; }
 #dates .fh-best .shotcard--card .sc-what { white-space: normal; }
 #dates .shotcard--card[aria-current='true'] .sc-what { display: flex; }
+
+/* The best dates into the calendar: the button, how many, and what comes with them. */
+#dates .fh-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 4px; }
+#dates .fh-cal .pill { display: inline-flex; align-items: center; gap: 6px; }
+#dates .fh-cal select { height: var(--control-s); padding: 0 8px; border: 0; border-radius: calc(var(--control-s) / 2); background: var(--field); color: var(--ink); font: 600 var(--text-s) ui-sans-serif, system-ui, sans-serif; }
+#dates .fh-cal small { flex-basis: 100%; font-size: var(--text-xs); }
 
 /* The year: shot rows by month. The body's own disc stands before the date. */
 /* Nothing in the list reaches past the ticket's own edges: a row's frame starts where the month's name does. */

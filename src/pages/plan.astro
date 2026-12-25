@@ -3,6 +3,7 @@
 // a static shell and the script below builds the scene. The landing page is at /, the earlier
 // daily map at /map, the first planner at /classic.
 import '../miniature/miniature.css';
+import { CONTACT_EMAIL } from '../lib/contact';
 ---
 
 <!doctype html>
@@ -97,7 +98,7 @@ import '../miniature/miniature.css';
         <li><b>See what a day’s light will do.</b> <span>Pick a day and drag its timeline: the sun, the moon, the clouds and every shot of that day.</span></li>
         <li><b>Find where to stand.</b> <span><em class="sun">Tower lines</em> on the map: stand on one and the sun or moon is behind the TV tower at that hour. <em class="street">Glowing streets</em> are lined up with it.</span></li>
         <li><b>See the photo from that spot.</b> <span>Tap a shot or choose “View from here” to look through your camera and lens, walk, or rise like a drone to 120 m.</span></li>
-        <li><b>Get there on time.</b> <span>“Go there” gives directions, a calendar reminder and a link to this exact view. Under “More”, “Dates” lists the other days it lines up from the same spot.</span></li>
+        <li><b>Get there on time.</b> <span>The pin, “Go there”, gives directions, a calendar reminder and a link to this exact view. Under “More”, “Dates” lists the other days it lines up from the same spot.</span></li>
       </ol>
       <canvas id="intro-logo" width="960" height="540" aria-hidden="true"></canvas>
       <div class="intro-shots">
@@ -124,15 +125,26 @@ import '../miniature/miniature.css';
       </div>
       <div class="intro-actions">
         <button id="intro-start" class="chip" type="button">Start planning</button>
-        <span class="muted">Open this again with <b>?</b> &middot; <a href="/">About</a> &middot; <a href="/impressum/">Impressum</a> &middot; <a href="/datenschutz/">Datenschutz</a></span>
+        <span class="muted">Open this again with <b>?</b> &middot; <a href="/">About</a> &middot; <a href={`mailto:${CONTACT_EMAIL}?subject=Urban%20Eclipse%20feedback`}>Feedback</a> &middot; <a href="/impressum/">Impressum</a> &middot; <a href="/datenschutz/">Datenschutz</a></span>
       </div>
     </dialog>
+    <div id="place-search" class="place-search overview-only" data-open="false">
+      <button id="place-open" class="chip surface" type="button" data-control="search" data-icon-size="18" aria-expanded="false" aria-controls="place-box">Find a place</button>
+      <form id="place-box" class="place-box surface" role="search" hidden>
+        <span class="place-icon" data-icon="search" data-icon-size="18" aria-hidden="true"></span>
+        <input id="place-input" type="search" inputmode="search" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="Place, bridge or street&hellip;" aria-label="Find a place: street, bridge, square or park" aria-controls="place-list" aria-autocomplete="list" />
+        <button id="place-close" class="icon-btn" type="button" aria-label="Close place search" data-icon="close" data-icon-size="18"></button>
+      </form>
+      <div id="place-status" class="place-status surface" role="status" aria-live="polite" hidden></div>
+      <div id="place-list" class="place-list surface" role="listbox" aria-label="Matching places" hidden></div>
+    </div>
     <div class="topleft">
       <button id="back" class="chip surface" data-control="back" data-icon-size="18">Map</button>
       <button id="takeoff" class="chip surface" data-control="takeoff" data-icon-size="18">Take off</button>
       <button id="share" class="chip surface" aria-expanded="false" aria-controls="share-menu" data-control="go-there" data-icon-size="18">Go there</button>
     </div>
     <div id="share-menu" class="sharemenu surface" hidden>
+      <p id="share-where" class="share-where"></p>
       <a id="directions" class="shareitem" target="_blank" rel="noopener" data-icon="pin"><span><b>Directions</b><small id="directions-app"></small></span></a>
       <button id="calendar" type="button" class="shareitem" data-icon="calendar"><span><b>Add to calendar</b><small id="calendar-what"></small></span></button>
       <button id="copylink" type="button" class="shareitem" data-icon="link"><span><b id="copylink-label">Copy link</b><small>Opens this exact view</small></span></button>
@@ -167,6 +179,10 @@ import '../miniature/miniature.css';
         </div>
         <div class="sheet-body" id="sheet-body">
           <div id="ticket-shot" class="ticket-shot" hidden></div>
+          <div class="where-row">
+            <button id="where" class="where" type="button" data-icon="pin" data-icon-size="16"><span><b data-where></b><small data-where></small></span></button>
+            <button id="dates-toggle" type="button" aria-expanded="false" aria-controls="dates" data-control="more-dates" data-icon-size="16"><span id="dates-day"></span><b><i class="dates-dot">&middot; </i>Dates</b></button>
+          </div>
           <div class="ticket-head">
             <button id="eclipse" type="button" hidden></button>
             <button id="ticket-more" class="pill" type="button" aria-expanded="false" aria-controls="camera-rows">More</button>
@@ -180,7 +196,7 @@ import '../miniature/miniature.css';
             <div class="daynav">
               <button id="prev-day" type="button" data-control="prev-day" data-icon-size="18"></button>
               <label class="daypick" data-icon="calendar" data-icon-size="16">
-                <span id="day-label"></span>
+                <span id="day-label"><span id="day-week"></span><span id="day-date"></span></span>
                 <input id="date" type="date" aria-label="Choose a date" />
               </label>
               <button id="today" type="button" hidden>Today</button>
@@ -223,8 +239,10 @@ import '../miniature/miniature.css';
                 <button type="button" data-filter="moon" aria-pressed="false">Moon</button>
               </div>
             </div>
+            <button id="other-day" class="other-day" type="button" hidden></button>
             <div id="sparkstrip" role="group" aria-label="The next three days at a glance: light, cloud, and when the shots fall"></div>
           </section>
+          <div id="dates" aria-label="More dates from where you stand"></div>
           <div class="camera-rows" id="camera-rows">
             <canvas id="horizon" role="img" aria-label="Horizon from here"></canvas>
             <div class="row">
@@ -238,9 +256,7 @@ import '../miniature/miniature.css';
             </div>
             <div class="status-row">
               <a id="airspace" class="status-pill" href="https://maptool-dipul.dfs.de/" target="_blank" rel="noopener" hidden><span></span><i data-icon="external" data-icon-size="14"></i></a>
-              <button id="dates-toggle" type="button" aria-expanded="false" aria-controls="dates" data-control="more-dates" data-icon-size="16"><span id="dates-day"></span><b>&middot; Dates</b></button>
             </div>
-            <div id="dates" aria-label="More dates from where you stand"></div>
             <div class="lens"><select id="format" aria-label="Camera format"></select><input id="lens" type="range" min="0" max="1000" aria-label="Focal length" /><span id="lens-label"></span><div id="lens-chips" role="group" aria-label="Lens" hidden></div><button id="thirds" type="button" aria-pressed="false" data-control="thirds" data-icon-size="18"></button></div>
           </div>
           <section class="planning" id="planning" aria-label="The shots, as a list">

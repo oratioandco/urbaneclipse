@@ -159,6 +159,17 @@ function takeOff() {
   showFlight();
   nudgeKeys();
 }
+/**
+ * Back on the map the drone is packed away: the camera is the photographer's own again. The next
+ * shot on the ground kept the drone's 24, 70 and 166 mm without a word (user test, 23 December 2026).
+ */
+export function packDrone() {
+  if (!formatBeforeFlight) return;
+  look.mode = 'walk';
+  setFormat(look, formatBeforeFlight.id, () => {});
+  setLens(look, formatBeforeFlight.lens, () => {});
+  formatBeforeFlight = null;
+}
 function land() {
   animateLift(floorUnder(look.x, look.z), () => {
     look.mode = 'walk';

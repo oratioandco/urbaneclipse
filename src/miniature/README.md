@@ -405,7 +405,7 @@ what tells this shot from its neighbours (`shotWhat`): "Sun · 5.3 km SE" at the
 
 ### From here: the year from where you stand
 
-At eye level, "Dates" (behind "More" on the ticket) searches the next twelve months from the
+At eye level, "Dates" (right beside the spot's name at the top of the ticket) searches the next twelve months from the
 spot you stand on: the street you are in, the sun and moon behind the TV tower, and behind the
 Viktoria and the quadriga (`targets.js`). For those two the search asks, from the spot, the
 day list's own three questions (`landmarkStands.ts`): is the disc on the figure's height band
@@ -567,3 +567,45 @@ URL options added: `blur=0`, `mirror=0` (or a scale), `samples=N`. Phones and Sa
   towers, ramps) and the Frankfurter Tor's drums and domes (LoD2 has a pyramid there, cut away in
   the building shader above the cornice). Sizes from OSM building parts and the LoD2 cornice;
   arch rise, arcade and dome heights from photographs. Standing on the bridge puts you on its deck.
+
+## Where one stands, in words
+
+`where.js` turns a spot into "Müllerstraße, corner of Transvaalstraße" from the street lines and
+name labels the map already loads (`roads.bin`, `map.json`); no request leaves the page. The lines
+have no names of their own: a line gets the name of the label it lies along, and a bend the name of
+the line it carries on from. A name that is only inferred is said as "near"; paths in parks have
+none and get no words. It never says that a spot is public ground. `whereabouts.js` shows it on the
+ticket (a tap goes to the map there), in the Go-there menu and as the calendar entry's place.
+
+Leaving eye level brings the map to the spot (`eyeLevel.js` `mapOnSpot`): same angle, in the middle
+of what the panel leaves free, no wider than 1.5 km. A closer view stays as close.
+
+Checks: `tests/unit/where.test.ts`, and in the browser `scripts/usertest/whereami.mjs`.
+
+## Finding a place, and long-pressing the map
+
+"Find a place" on the map (`placeSearch.js`, pure matching in `places.js`) combines the street
+labels of `map.json`, surveyed vantages (`vantages.ts`), and `public/streets/places.json`
+(squares, bridges, parks, landmarks, stations and districts built offline from OpenStreetMap by
+`scripts/build_places_osm.mjs`, under 100 KB, ODbL 1.0). Nothing typed leaves the browser or is
+stored. Same-named places more than 1.2 km apart stay separate rows, told apart by distance and
+direction from the TV tower, and Enter never chooses silently among them. Picking a place stands
+there facing the tower, with "Dates" one tap away on the ticket.
+
+On the map, holding a finger or primary button still for 500 ms (`longPress.js`, wired in
+`pointer.js`) marks the ground spot and offers "Stand here"; a tap, drag or two-finger pinch does
+not trigger it. Places or points outside the 9 km model say so in words and leave the view as it was.
+
+Checks: `tests/unit/places.test.ts`, and in the browser `scripts/usertest/places.mjs`.
+
+## Dates into the calendar
+
+`calendarFile.js` (pure) writes the iCalendar files. "Add to calendar" in the Go-there menu gives the
+view's own entry; the button under "Best from here" (`fromHereView.js` `toCalendar`) gives the best
+dates of the spot. Of a run of neighbouring days one goes in and its entry names the others. Each
+date brings a second entry, "Check the weather", three days before at 18:00 Berlin time, whose link
+opens the shot with its verdict. The id is made of shot, Berlin day and place, so the same dates
+added again have the same ids; whether a calendar then replaces or doubles them is the calendar's
+doing. In the year's list and in the day view a verdict more than three days ahead says "still uncertain" (`verdict.js`); the ticket of an opened shot has no room for it and shows the word alone.
+
+Checks: `tests/unit/calendarFile.test.ts`, and in the browser `scripts/usertest/calendar.mjs`.

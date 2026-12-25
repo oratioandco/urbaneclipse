@@ -142,6 +142,10 @@ export function verdictNote(v) {
 /** A shot whose minute is behind us. */
 export const PASSED = { grade: 'past', word: 'Passed', reason: '', label: 'Passed', colour: false, horizonChecked: true };
 
+/** Further ahead than this a cloud forecast is a first hint (docs/product/SCENARIOS.md: right on 47 % of the clear hours it names five days ahead, 57 % three). */
+const SURE_MS = 3 * 86_400_000;
+export const UNCERTAIN = 'still uncertain';
+
 /**
  * The verdict for a shot at instant `t` on the day starting at `from`: passed, or the sky's,
  * or which kind of no-forecast it is (`missing`). `body` and `distanceM` are the shot's: which
@@ -150,7 +154,9 @@ export const PASSED = { grade: 'past', word: 'Passed', reason: '', label: 'Passe
 export function shotVerdict(day, from, t, { body = 'sun', distanceM = null, now = null, until = t, missing } = {}) {
   // A shot with a stretch (`until`: moonrise on the antenna lasts an hour) has passed at its end.
   if (now !== null && Math.max(t, until) < now) return PASSED;
-  return verdict(day ? shotSky(day, from, t, { body, distanceM }) : null, missing);
+  const said = verdict(day ? shotSky(day, from, t, { body, distanceM }) : null, missing);
+  if (said.grade !== null && now !== null && t - now > SURE_MS) return { ...said, uncertain: true, label: `${said.label}, ${UNCERTAIN}` };
+  return said;
 }
 
 /** Time until an instant, short: "in 12 min", "in 1 h 46 min", "in 2 days", "now". */

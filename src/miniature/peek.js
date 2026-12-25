@@ -63,7 +63,7 @@ export function renderPeek(shot, now, sentence = 'Looking for the next shot…')
   const when = `${day ? `${day} ` : ''}${clock}`;
   const wait = countdown(row.t, now);
   const icon = bodyIcon(row.body, row.t, { size: 20 });
-  shown = { variants: peekVariants({ brief: row.brief ?? row.title, compact: row.compact ?? row.brief ?? row.title, short: row.short ?? row.title, when, whenShort: `${dayShort ? `${dayShort} ` : ''}${clock}`, wait }), icon, verdict };
+  shown = { variants: peekVariants({ brief: row.brief ?? row.title, compact: row.compact ?? row.brief ?? row.title, short: row.short ?? row.title, when: `Next: ${when}`, whenShort: `Next: ${dayShort ? `${dayShort} ` : ''}${clock}`, wait }), icon, verdict };
   fit();
   const said = `Next shot: ${row.title}, ${when}, ${wait}${verdict ? `. ${verdict.label}` : ''}`;
   toggle.setAttribute('aria-label', said);
