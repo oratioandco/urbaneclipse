@@ -167,21 +167,36 @@ export function streetsAround(cells, x, z) {
 }
 
 /**
+ * The spot as parts, or null when the map knows no name close by: `{ place }` for a place
+ * photographers know by its own name, else `{ street, near, other }`. `near` says that one does
+ * not stand on that street, or that the map is not sure; `other` is a crossing street,
+ * `{ name, corner }`, or null. The words in each language are made from these.
+ */
+export function whereParts(cells, x, z, places = []) {
+  // A place photographers know by its own name comes first: OpenStreetMap calls the street over
+  // the Lichtenberger Brücke "Frankfurter Allee".
+  const place = places.find((p) => Math.hypot(p.x - x, p.z - z) <= PLACE_M);
+  if (place) return { place: place.name };
+  const around = streetsAround(cells, x, z);
+  const [street, second] = around.filter((s) => s.name !== null);
+  if (!street) return null;
+  // A line without a known name is closer: the spot is on that one, not on the named street.
+  const other = around[0].name === null && around[0].metres < street.metres - 5;
+  if (other || !street.sure || street.metres > ON_M) return { street: street.name, near: true, other: null };
+  if (!second || second.metres > CROSSING_M) return { street: street.name, near: false, other: null };
+  return { street: street.name, near: false, other: { name: second.name, corner: second.sure && second.metres <= CORNER_M } };
+}
+
+/**
  * The spot in words, or '' when the map knows no name close by. A name alone means one stands on
  * or beside that street; "near" says that one does not, or that the map is not sure. It says
  * nothing about whether one may stand there.
  */
 export function whereWords(cells, x, z, places = []) {
-  // A place photographers know by its own name comes first: OpenStreetMap calls the street over
-  // the Lichtenberger Brücke "Frankfurter Allee".
-  const place = places.find((p) => Math.hypot(p.x - x, p.z - z) <= PLACE_M);
-  if (place) return place.name;
-  const around = streetsAround(cells, x, z);
-  const [street, second] = around.filter((s) => s.name !== null);
-  if (!street) return '';
-  // A line without a known name is closer: the spot is on that one, not on the named street.
-  const other = around[0].name === null && around[0].metres < street.metres - 5;
-  if (other || !street.sure || street.metres > ON_M) return `near ${street.name}`;
-  if (!second || second.metres > CROSSING_M) return street.name;
-  return second.sure && second.metres <= CORNER_M ? `${street.name}, corner of ${second.name}` : `${street.name}, near ${second.name}`;
+  const parts = whereParts(cells, x, z, places);
+  if (!parts) return '';
+  if (parts.place) return parts.place;
+  if (parts.near) return `near ${parts.street}`;
+  if (!parts.other) return parts.street;
+  return parts.other.corner ? `${parts.street}, corner of ${parts.other.name}` : `${parts.street}, near ${parts.other.name}`;
 }
