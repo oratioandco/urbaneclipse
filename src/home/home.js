@@ -23,6 +23,9 @@ import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { bestOf, isNight } from './grid.js';
 import { WORDS, deCard, deClock, deCountdown, langOf } from './words.js';
 import { bodyState } from '../miniature/bodyAt.js';
+import { CITY, CITY_VERSION } from '../miniature/config.js';
+import { makeNamer } from '../miniature/spotWords.js';
+import { standWords, withStand } from './stand.js';
 
 const root = document.getElementById('next-shots');
 const answerEl = root.querySelector('[data-answer]');
@@ -59,6 +62,7 @@ const state = {
   views: undefined,
   showSkipped: false,
   hero: null,
+  namer: null, // the street namer once map.json and roads.bin are in, else null
 };
 
 const el = (tag, className, text) => {
@@ -123,6 +127,7 @@ function card(rated, day, { hero = false, now, tag = say.upNext } = {}) {
   const node = shotCard(shot, verdict, { size: 'card', tag: 'a', day: day.name, onStreet: (s) => location.assign(planLink(towerStreetShot(s))) });
   node.href = planLink(shot);
   if (lang === 'de') germanCard(node, shot, verdict, day);
+  addStand(node, shot);
   if (hero) {
     node.classList.add('home-hero');
     // A wider frame for the hero, drawn by the card's own drawing.
@@ -170,6 +175,50 @@ function germanCard(node, shot, verdict, day) {
   node.setAttribute('aria-label', de.label);
 }
 
+/**
+ * The line that says where to stand. It is there from the first paint, empty, so that filling it
+ * in later moves nothing; the street data comes after the cards (`loadStreetNames`).
+ */
+const stands = new WeakMap();
+function addStand(node, shot) {
+  if (!shot.at) return;
+  const line = el('span', 'home-stand');
+  stands.set(node, { shot, line, label: node.getAttribute('aria-label') ?? '' });
+  node.querySelector('.sc-meta').append(line);
+  fillStand(node);
+}
+
+/** Fill a card's line once the names are known; with no name close by it stays as it was. */
+function fillStand(node) {
+  const entry = stands.get(node);
+  if (!entry || !state.namer) return;
+  const words = standWords(state.namer.atLatLon(...entry.shot.at), lang);
+  if (!words) return;
+  entry.line.textContent = words;
+  entry.line.title = words;
+  entry.line.dataset.filled = '';
+  node.setAttribute('aria-label', withStand(entry.label, words, lang));
+}
+
+/**
+ * The street names, fetched only after the cards are drawn, and not at all when the visitor
+ * has asked for less data. The same two files the planner reads (browser-cached, shared).
+ * Any failure leaves the cards as they are: distance and direction, no street.
+ */
+let namesStarted = false;
+async function loadStreetNames() {
+  if (namesStarted || navigator.connection?.saveData) return;
+  namesStarted = true;
+  try {
+    const get = (name) => fetch(`${CITY}${name}${CITY_VERSION}`).then((response) => (response.ok ? response : Promise.reject(new Error(name))));
+    const [map, bytes] = await Promise.all([get('map.json').then((r) => r.json()), get('roads.bin').then((r) => r.arrayBuffer())]);
+    state.namer = makeNamer(map, new Int16Array(bytes));
+    for (const node of list.querySelectorAll('a.shotcard')) fillStand(node);
+  } catch {
+    // The cards keep distance and direction.
+  }
+}
+
 function button(text, onClick, className = 'home-chip') {
   const node = el('button', className, text);
   node.type = 'button';
@@ -200,6 +249,8 @@ function render() {
   const ahead = empty ? state.ahead : null;
   root.dataset.ahead = ahead?.status ?? 'off';
   state.hero = next ?? ahead?.rated ?? null;
+  // The names come after the cards have been painted.
+  setTimeout(loadStreetNames, 0);
   fetchedEl.textContent = fetchedLine();
   fetchedEl.hidden = !fetchedEl.textContent;
   answerEl.textContent = blind ? say.blind : answer(groups, forecast === 'none' ? 'failed' : forecast, lang);

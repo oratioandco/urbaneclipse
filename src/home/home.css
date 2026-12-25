@@ -66,6 +66,10 @@ a.shotcard:hover { transform: translateY(-2px); }
 .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; }
 .home-grid .sc-time { font-size: 20px; }
 .home-grid .sc-meta { padding: 28px 11px 10px; }
+.home-stand { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-height: 2.5em; font-size: var(--text-xs); line-height: 1.25; opacity: 0; transition: opacity 0.25s; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+.home-stand[data-filled] { opacity: 0.9; }
+.home-hero .home-stand { font-size: 12.5px; min-height: 1.25em; }
+@media (prefers-reduced-motion: reduce) { .home-stand { transition: none; } }
 .home-grid .sc-verdict { top: 9px; left: 9px; right: 9px; font-size: var(--text-s); }
 .home-line, .home-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 0; padding: 10px 14px; border-radius: var(--radius); font-size: 14.5px; }
 .home-line { border: 1px dashed var(--line); color: var(--muted); }

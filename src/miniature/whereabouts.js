@@ -1,34 +1,19 @@
 /** The line that says where one stands, on the ticket, in the Go-there menu and the calendar entry. */
-import { FERNSEHTURM } from '../lib/landmarks.ts';
-import { LICHTENBERGER_BRUECKE, STRASSE_DES_17_JUNI } from '../lib/vantages.ts';
-import { compassName, sceneFromLatLon } from './eye.js';
+import { compassName } from './eye.js';
 import { exitEye, look } from './eyeLevel.js';
 import { app } from './state.js';
-import { nameStreets, whereWords } from './where.js';
-
-/** Lines this far around are named, and named afresh after so much walking. */
-const REACH_M = 1000;
-const AGAIN_M = 500;
-
-const places = [LICHTENBERGER_BRUECKE, STRASSE_DES_17_JUNI].flatMap(({ name, points }) =>
-  points.map(({ lat, lon }) => {
-    const [x, z] = sceneFromLatLon(lat, lon, FERNSEHTURM.lat, FERNSEHTURM.lon);
-    return { name, x, z };
-  }),
-);
+import { makeNamer } from './spotWords.js';
 
 let map = null;
 /** The city's names and street lines (main.js, once they are loaded). */
 export const setStreets = (mapData) => (map = mapData);
 
-let named = null;
+let namer = null;
 /** The street at (x, z) in words, or '' where the map knows none close by. */
 export function streetAt(x, z) {
   if (!map || !app.roadXZ) return '';
-  if (!named || Math.hypot(named.x - x, named.z - z) > AGAIN_M) {
-    named = { x, z, cells: nameStreets(map, app.roadXZ, { x, z, reach: REACH_M }) };
-  }
-  return whereWords(named.cells, x, z, places);
+  if (!namer || namer.map !== map || namer.roadXZ !== app.roadXZ) namer = makeNamer(map, app.roadXZ);
+  return namer.words(x, z);
 }
 
 /** The street where one stands in words, or '' where the map knows none close by. */
