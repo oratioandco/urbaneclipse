@@ -22,13 +22,18 @@ let map = null;
 export const setStreets = (mapData) => (map = mapData);
 
 let named = null;
-/** The street in words, or '' where the map knows none close by. */
-export function streetHere() {
+/** The street at (x, z) in words, or '' where the map knows none close by. */
+export function streetAt(x, z) {
   if (!map || !app.roadXZ) return '';
-  if (!named || Math.hypot(named.x - look.x, named.z - look.z) > AGAIN_M) {
-    named = { x: look.x, z: look.z, cells: nameStreets(map, app.roadXZ, { x: look.x, z: look.z, reach: REACH_M }) };
+  if (!named || Math.hypot(named.x - x, named.z - z) > AGAIN_M) {
+    named = { x, z, cells: nameStreets(map, app.roadXZ, { x, z, reach: REACH_M }) };
   }
-  return whereWords(named.cells, look.x, look.z, places);
+  return whereWords(named.cells, x, z, places);
+}
+
+/** The street where one stands in words, or '' where the map knows none close by. */
+export function streetHere() {
+  return streetAt(look.x, look.z);
 }
 
 /** "5.7 km NW of the tower": right wherever one stands, named street or not. */

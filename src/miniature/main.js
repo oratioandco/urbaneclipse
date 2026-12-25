@@ -23,6 +23,7 @@ import { cityUniforms, makeTerrainTexture } from './shading.js';
 import { makeHighlights, paintGroundMap, ribbonUniforms } from './map.js';
 import { drawOverlay, resizeOverlay, setLabels } from './overlay.js';
 import { setStreets, showWhere } from './whereabouts.js';
+import { setPlaceMap, standFacingTower } from './placeSearch.js';
 import { skyUniforms } from './sky.js';
 import { drawMinimap, setMinimapGround } from './minimap.js';
 import { frameRect, sceneFromLatLon, setViewArea } from './eye.js';
@@ -285,7 +286,7 @@ function frame(now) {
     towerStreets: layers.towerStreets ? towerStreetsToDraw() : [],
     shotSpots: app.dayReady ? towerItems(shotSpots()) : [],
     names: layers.names,
-    drop: app.drag?.drop ?? null,
+    drop: app.drag?.drop ?? app.holdSpot ?? null,
   });
   if (street > 0.5) {
     const aspect = innerWidth / innerHeight;
@@ -344,6 +345,7 @@ async function start() {
   cityUniforms.uMap.value = paintGroundMap(mapData, mapData.runs, roadPoints, half, isPhone ? 2048 : 4096, renderer);
   setLabels(mapData, app.groundAt);
   setStreets(mapData);
+  setPlaceMap(mapData);
   setMinimapGround(cityUniforms.uMap.value.image, half);
   app.highlights = makeHighlights(scene, app.groundAt);
   await towerStreetsReady;
@@ -473,4 +475,4 @@ window.__mini = { dayRows: () => currentRows(), taps: () => app.taps, shotShareA
     const eye = { x: look.x, y: look.y + EYE_HEIGHT + (look.lift ?? 0), z: look.z };
     const measures = treeMeasures(row, eye, app.groundAt(0, 0), instant().getTime());
     return { level: treeLevel(measures, instant().getTime()), leaf: Boolean(measures?.leaf), bare: Boolean(measures?.bare) };
-  }, shotShare: (row) => app.lastShare?.row === row ? app.lastShare.share : shotShare(row, { x: look.x, y: look.y + EYE_HEIGHT + (look.lift ?? 0), z: look.z }, app.groundAt(0, 0), instant().getTime()), rowSeen: (row) => rowSeen(row, { x: look.x, y: look.y + EYE_HEIGHT + (look.lift ?? 0), z: look.z }, app.groundAt(0, 0), instant().getTime()), bodies: () => app.bodies, roadsNear, sightline, frame: () => frameRect(), get lastBlock() { return app.lastBlock; }, get rays() { return app.rays; }, clearView: (x, z, d, dist) => clearView(x, z, d, dist), get tiles() { return tiles; }, loading: () => loading.size, roofAt: (x, z) => roofAt(x, z), groundAt: (x, z) => app.groundAt(x, z), deckAt: (x, z) => deckAt(x, z), standable: (x, z) => standable({ x, y: 0, z }), cityUniforms, sun, sky, bloom, scene, groundMaterial, enterEye, exitEye, look, sceneFromLatLon, views: () => app.views, face, orbitTo, invalidate, invalidateShadows, stats, getHistory: () => frameTimes, quality: () => quality.ratio, shadowEvery: () => quality.shadowEvery, get camera() { return app.camera; }, get controls() { return controls; }, renderer };
+  }, shotShare: (row) => app.lastShare?.row === row ? app.lastShare.share : shotShare(row, { x: look.x, y: look.y + EYE_HEIGHT + (look.lift ?? 0), z: look.z }, app.groundAt(0, 0), instant().getTime()), rowSeen: (row) => rowSeen(row, { x: look.x, y: look.y + EYE_HEIGHT + (look.lift ?? 0), z: look.z }, app.groundAt(0, 0), instant().getTime()), bodies: () => app.bodies, roadsNear, sightline, frame: () => frameRect(), get lastBlock() { return app.lastBlock; }, get rays() { return app.rays; }, clearView: (x, z, d, dist) => clearView(x, z, d, dist), get tiles() { return tiles; }, loading: () => loading.size, roofAt: (x, z) => roofAt(x, z), groundAt: (x, z) => app.groundAt(x, z), deckAt: (x, z) => deckAt(x, z), standable: (x, z) => standable({ x, y: 0, z }), cityUniforms, sun, sky, bloom, scene, groundMaterial, enterEye, exitEye, standFacingTower, look, sceneFromLatLon, views: () => app.views, face, orbitTo, invalidate, invalidateShadows, stats, getHistory: () => frameTimes, quality: () => quality.ratio, shadowEvery: () => quality.shadowEvery, get camera() { return app.camera; }, get controls() { return controls; }, renderer };

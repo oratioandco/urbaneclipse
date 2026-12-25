@@ -26,9 +26,9 @@ const FPS = 30;
 fs.mkdirSync(OUT, { recursive: true });
 
 /** The panel and buttons, hidden for the clips that show only the city. */
-const CLEAN = '.bottom, .tools, .topleft, #stick, #viewhere, #toast { display: none !important; }';
+const CLEAN = '.bottom, .tools, .topleft, .place-search, #stick, #viewhere, #toast { display: none !important; }';
 /** For the photo itself: everything but the scene hidden, layout kept so the viewfinder stays put. */
-const PHOTO = '.bottom, .tools, .topleft, #stick, #viewhere, #toast, #labels { visibility: hidden !important; }';
+const PHOTO = '.bottom, .tools, .topleft, .place-search, #stick, #viewhere, #toast, #labels { visibility: hidden !important; }';
 
 const CLIPS = {
   // Berlin from morning to night: shadows, golden hour, the city's lights, the hour lines.
