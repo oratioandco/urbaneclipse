@@ -4,6 +4,7 @@
  * Built offline by scripts/build_viewshed.py from the LoD2 buildings. It knows nothing
  * about trees or street furniture, so "visible" means no building is in the way.
  */
+import { mapDataUrl } from './mapDataUrl';
 import { inLeaf } from './season';
 
 export const VIEW_BLOCKED = 0;
@@ -165,11 +166,11 @@ export function loadViewshed(landmark = 'fernsehturm'): Promise<Viewshed> {
   let pending = loading.get(landmark);
   if (!pending) {
     pending = (async () => {
-      const headerResponse = await fetch(`/viewshed/${landmark}.json`);
+      const headerResponse = await fetch(mapDataUrl('viewshed', `${landmark}.json`));
       if (!headerResponse.ok) throw new Error(`viewshed header: HTTP ${headerResponse.status}`);
       const header = (await headerResponse.json()) as ViewshedHeader & { binary: string; water?: string; sceneMask?: string; treeSpots?: string };
       const bytes = async (name: string) => {
-        const response = await fetch(`/viewshed/${name}`);
+        const response = await fetch(mapDataUrl('viewshed', name));
         if (!response.ok) throw new Error(`viewshed data: HTTP ${response.status}`);
         return new Uint8Array(await response.arrayBuffer());
       };
@@ -178,7 +179,7 @@ export function loadViewshed(landmark = 'fernsehturm'): Promise<Viewshed> {
       // Without the water a shot could stand in the river, so unlike the lists below it must load.
       if (water) applyWater(view, water);
       // What the planner's scene refuses, where there is such a list (the tower has one).
-      const list = (name?: string) => (name ? fetch(`/viewshed/${name}`).then((r) => (r.ok ? r.json() : null), () => null) : null);
+      const list = (name?: string) => (name ? fetch(mapDataUrl('viewshed', name)).then((r) => (r.ok ? r.json() : null), () => null) : null);
       const [mask, trees] = await Promise.all([list(header.sceneMask), list(header.treeSpots)]);
       if (mask?.spots) applySceneMask(view, mask.spots);
       if (trees?.spots) view.treesAt = treeTest(trees.spots, trees.bare ?? []);

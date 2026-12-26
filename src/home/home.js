@@ -9,6 +9,7 @@
  * fixes the clock (grid.js `parseNow`); the forecast still only reaches 16 days from the real
  * today, so further dates show their shots without a verdict.
  */
+import { mapDataUrl } from '../lib/mapDataUrl.ts';
 import { loadStreets } from '../lib/streets.ts';
 import { FIGURE_TARGETS } from '../lib/landmarkStands.ts';
 import { loadViewshed } from '../lib/viewshed.ts';
@@ -377,7 +378,7 @@ async function loadCity() {
   const [shed, views, towerStreets, ...landmarks] = await Promise.allSettled([
     loadViewshed(),
     loadStreets(),
-    fetch('/streets/tower-streets.json').then((response) => response.json()),
+    fetch(mapDataUrl('streets', 'tower-streets.json')).then((response) => response.json()),
     ...FIGURE_TARGETS.map((target) => loadViewshed(target.id)),
   ]);
   // A tower shot with a spot on a tower street says so (dayShots.js); without the list it just doesn't.

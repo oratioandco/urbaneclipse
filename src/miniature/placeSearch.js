@@ -4,6 +4,7 @@
  * Uses only local data (map.json and /streets/places.json): nothing typed is sent anywhere or
  * stored in localStorage or the URL until the visitor chooses to stand at a spot.
  */
+import { mapDataUrl } from '../lib/mapDataUrl.ts';
 import * as THREE from 'three';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { missingBridgeAt } from './bridgesMissing.js';
@@ -39,7 +40,7 @@ function rebuildIndex() {
   });
 }
 
-export const placesReady = fetch('/streets/places.json')
+export const placesReady = fetch(mapDataUrl('streets', 'places.json'))
   .then((response) => (response.ok ? response.json() : null))
   .then((doc) => {
     placesSource = doc;
