@@ -161,7 +161,7 @@ export default function TodayScreen({ day, onDay, onOpenSpot, active }: Props): 
         view ? computeDayPaths(bounds.start.getTime(), view) : [],
         allMoments,
         bounds.start.getTime(),
-        { seesTower: towerSeenFrom(view), treesAt: treesSeenFrom(view), covered: coveredBy(view) },
+        { tower: Boolean(view), seesTower: towerSeenFrom(view), treesAt: treesSeenFrom(view), covered: coveredBy(view) },
         computeLandmarkPasses(bounds.start.getTime(), sheds),
       ),
     [bounds, view, allMoments, sheds],

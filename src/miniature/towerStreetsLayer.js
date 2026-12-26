@@ -5,6 +5,7 @@
  * stands you at its far end looking at the tower, and opens "From here", which lists when the
  * sun or the moon goes behind the tower from that very spot.
  */
+import { mapDataUrl } from '../lib/mapDataUrl.ts';
 import { sceneFromLatLon } from './eye.js';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
 import { TOWER_HEIGHT_M } from '../lib/towerStreets.ts';
@@ -31,7 +32,7 @@ app.towerStreets = [];
  * before the first rows, so a tower shot with a spot on a tower street carries its badge from
  * the start (dayShots.js). Null when it could not be had; the planner does not need it.
  */
-export const towerStreetsReady = fetch('/streets/tower-streets.json')
+export const towerStreetsReady = fetch(mapDataUrl('streets', 'tower-streets.json'))
   .then((response) => (response.ok ? response.json() : null))
   .then((doc) => {
     setTowerStreets(doc?.views ?? []);

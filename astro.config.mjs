@@ -4,6 +4,7 @@ import react from '@astrojs/react';
 import vitePluginCesium from 'vite-plugin-cesium';
 import tailwindcss from '@tailwindcss/vite';
 import { readFileSync } from 'node:fs';
+import { versionedMapData } from './scripts/map-data.mjs';
 
 // The shots are checked against the scene for a stretch of days (public/viewshed/
 // fernsehturm-scene.json `covered`: scripts/adversarial/crawl.test.ts writes it). Past its end
@@ -36,7 +37,7 @@ export default defineConfig({
   build: {
     assets: '_urban-eclipse-v2',
   },
-  integrations: [react()],
+  integrations: [react(), versionedMapData()],
   vite: {
     plugins: [vitePluginCesium(), tailwindcss()],
     ssr: {

@@ -598,5 +598,5 @@ export function streetMomentsOfDay(views, from) {
  */
 export function dayShots(from, { shed = null, views = [], sheds = {}, treesAt = treesSeenFrom(shed), covered = coveredBy(shed) } = {}) {
   const moments = streetMomentsOfDay(views, from);
-  return collectRows(shed ? computeDayPaths(from, shed) : [], moments, from, { seesTower: towerSeenFrom(shed), treesAt, covered }, computeLandmarkPasses(from, sheds));
+  return collectRows(shed ? computeDayPaths(from, shed) : [], moments, from, { tower: Boolean(shed), seesTower: towerSeenFrom(shed), treesAt, covered }, computeLandmarkPasses(from, sheds));
 }

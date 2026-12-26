@@ -5,6 +5,7 @@
  * `from` and look toward `to`. The match is against the street's direction and its skyline,
  * so it knows nothing about trees.
  */
+import { mapDataUrl } from './mapDataUrl';
 import { getMoonIllumination } from 'suncalc';
 import { sampleBody, type Body } from './bodyPosition.js';
 import { MIN_MOON_ILLUMINATION } from './dailyPaths.js';
@@ -54,7 +55,7 @@ let loading: Promise<StreetView[]> | null = null;
 /** Fetch once and share. A failure clears the cache so a later attempt can succeed. */
 export function loadStreets(): Promise<StreetView[]> {
   loading ??= (async () => {
-    const response = await fetch('/streets/berlin.json');
+    const response = await fetch(mapDataUrl('streets', 'berlin.json'));
     if (!response.ok) throw new Error(`streets: HTTP ${response.status}`);
     return decodeStreets((await response.json()) as StreetsDocument);
   })().catch((err: unknown) => {

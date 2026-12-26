@@ -26,11 +26,12 @@ const dayList = document.getElementById('daylist');
 export function collectRows(dayPaths, moments, from, flags = {}) {
   // The Siegessäule's and the Brandenburger Tor's rows come with every list (plan.js keeps
   // each day's passes); the Landmarks switch is theirs.
+  const shed = getViewshed();
   const rows = collectShots(
     dayPaths.map((path) => path.source ?? path),
     moments,
     from,
-    { ...flags, sun: layers.sun !== false, moon: flags.moon !== false && layers.moon !== false, landmarks: layers.landmarks !== false, seesTower: towerSeenFrom(getViewshed()), treesAt: treesSeenFrom(getViewshed()), covered: coveredBy(getViewshed()) },
+    { ...flags, tower: flags.tower !== false && Boolean(shed), sun: layers.sun !== false, moon: flags.moon !== false && layers.moon !== false, landmarks: layers.landmarks !== false, seesTower: towerSeenFrom(shed), treesAt: treesSeenFrom(shed), covered: coveredBy(shed) },
     landmarkPassesFor(from),
   );
   // The row goes with its flight: the check on arrival is of the row's own shot (pointer.js).

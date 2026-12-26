@@ -80,6 +80,7 @@ export const getViewshed = () => viewshed;
 /** The day's paths for any date (dayShots.js, shared with the home page), put into scene
  * coordinates for the map; `source` keeps the path as computed, which the rows are read from. */
 export function computeDayPaths(from, shed = viewshed) {
+  if (!shed) return [];
   return towerPaths(from, shed).map((path) => ({
       body: path.body,
       source: path,
