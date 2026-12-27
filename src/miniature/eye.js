@@ -78,6 +78,15 @@ export function lensForFov(fov, format = camera.format) {
 
 export const lensRange = (format = camera.format) => (format.lenses ? [format.lenses[0], format.lenses[format.lenses.length - 1]] : [format.minFocal, format.maxFocal]);
 
+const COMMON_FOCAL_LENGTHS = [85, 100, 135, 200, 300, 400, 600];
+
+/** Snap the logarithmic slider near common lens markings within the camera's range. */
+export function snapSliderFocal(mm, min, max) {
+  return COMMON_FOCAL_LENGTHS.find((focal) => (
+    focal >= min && focal <= max && Math.abs(Math.log(mm / focal)) <= Math.log(1.08)
+  )) ?? mm;
+}
+
 /** The fixed lens nearest a focal length, judged by framing (a ratio), not by millimetres. */
 function nearestLens(mm, lenses) {
   return lenses.reduce((best, lens) => (Math.abs(Math.log(lens / mm)) < Math.abs(Math.log(best / mm)) ? lens : best));
@@ -92,13 +101,15 @@ export function stepLens(state, direction, onChange) {
   onChange();
 }
 
-/** Switch format, keeping the framing: the focal length scales with the sensor. */
+/** Keep the lens on interchangeable cameras. Return true if its focal length had to be clamped. */
 export function setFormat(state, id, onChange) {
   const next = FORMATS.find((f) => f.id === id);
   if (!next) return;
-  const mm = state.lens * (next.width / camera.format.width);
+  const keepFocal = !camera.format.lenses && !next.lenses;
+  const mm = keepFocal ? state.lens : state.lens * (next.width / camera.format.width);
   camera.format = next;
   setLens(state, mm, onChange);
+  return keepFocal && state.lens !== mm;
 }
 
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];

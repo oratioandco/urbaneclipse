@@ -1,6 +1,6 @@
 /** Standing in the street: arriving, which way to face, the lens and camera controls. */
 import * as THREE from 'three';
-import { attachLook, camera as cameraFormat, compassName, EYE_HEIGHT, FIXED_FORMATS, FORMATS, fovForLens, frameSize, latLonFromScene, lensRange, lookDirection, SENSOR_FORMATS, setFormat, setLens } from './eye.js';
+import { attachLook, camera as cameraFormat, compassName, EYE_HEIGHT, FIXED_FORMATS, FORMATS, fovForLens, frameSize, latLonFromScene, lensRange, lookDirection, SENSOR_FORMATS, setFormat, setLens, snapSliderFocal } from './eye.js';
 import { renderHorizon, setPickHandler } from './horizon.js';
 import { orbitTo } from './camera.js';
 import { instant } from './clock.js';
@@ -12,6 +12,7 @@ import { nudgeKeys, packDrone, showFlight } from './walk.js';
 import { DISC_DEG, SPHERE_CENTRE_AGL, SPHERE_RADIUS_M } from './towerShots.js';
 import { landmarkCaption } from './landmarkView.js';
 import { FERNSEHTURM } from '../lib/landmarks.ts';
+import { logPosition, logValue } from '../lib/lensScale.ts';
 import { missingBridgeAt, missingBridgeNote } from './bridgesMissing.js';
 import { toast } from './share.js';
 
@@ -211,22 +212,27 @@ try {
 } catch {}
 formatSelect.value = cameraFormat.format.id;
 formatSelect.addEventListener('change', () => {
-  setFormat(look, formatSelect.value, () => {
+  const clamped = setFormat(look, formatSelect.value, () => {
     updateEyeBar();
-    invalidate();
+    invalidateShadows();
   });
+  if (clamped) {
+    const [min, max] = lensRange();
+    toast(`The selected focal length is outside the ${cameraFormat.format.label} range (${min}–${max} mm). Using ${look.lens} mm.`, 6000);
+  }
   try {
     localStorage.setItem('miniature.format', formatSelect.value);
   } catch {}
 });
 const lensLabel = document.getElementById('lens-label');
 const facingLabel = document.getElementById('facing');
-export function updateEyeBar() {
+export function updateEyeBar({ syncSlider = true } = {}) {
   const [lensMin, lensMax] = lensRange();
-  lensInput.value = String((Math.log(look.lens / lensMin) / Math.log(lensMax / lensMin)) * 1000);
+  if (syncSlider && lensMax > lensMin) lensInput.value = String(logPosition(look.lens, lensMin, lensMax) * 1000);
   formatSelect.value = cameraFormat.format.id;
   showLensControl();
   lensLabel.textContent = `${Math.round(look.lens)} mm`;
+  lensInput.setAttribute('aria-valuetext', lensLabel.textContent);
   const heading = ((look.heading % 360) + 360) % 360;
   facingLabel.textContent = `Facing ${compassName(heading)} ${Math.round(heading)}\u00b0`;
   const lift = look.lift ?? 0;
@@ -244,10 +250,15 @@ attachLook(renderer.domElement, look, () => {
   updateEyeBar();
   invalidateShadows();
 });
-lensInput.addEventListener('input', () => setLens(look, lensRange()[0] * (lensRange()[1] / lensRange()[0]) ** (Number(lensInput.value) / 1000), () => {
-  updateEyeBar();
-  invalidateShadows();
-}));
+lensInput.addEventListener('input', () => {
+  const [min, max] = lensRange();
+  const mm = logValue(Number(lensInput.value) / 1000, min, max);
+  setLens(look, snapSliderFocal(mm, min, max), () => {
+    // Let arrow keys and dragging move the thumb through a snap zone.
+    updateEyeBar({ syncSlider: false });
+    invalidateShadows();
+  });
+});
 document.getElementById('back').addEventListener('click', exitEye);
 
 app.lookAnimation = null;
