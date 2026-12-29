@@ -103,12 +103,12 @@ const en = {
   steps: [
     { img: 'step-day', title: 'Pick a day', text: 'The panel draws the whole day on one line: the sun’s and moon’s paths, cloud and rain, and a mark for every moment something lines up. Each shot says Go, Maybe or Skip, and why.' },
     { img: 'step-map', title: 'Read the map', text: 'A line runs through the tower for every hour: stand anywhere on it and the sun or moon is behind the tower then. Glowing streets are lined up right now. Hover a line for “View from here”.' },
-    { img: 'step-eye', title: 'Stand there', text: 'See the shot through your own camera’s frame, slide the time to the second, and get a year of dates for the spot you are on.' },
+    { img: 'step-eye', title: 'Stand there', text: 'See the shot through your own camera’s frame, set the time in fine steps, and get a year of dates for the spot you are on.' },
   ],
   featuresTitle: 'Made for the field',
   features: [
     ['Your camera’s frame', 'Full-frame, APS-C, MFT, medium format, phone or drone, with the lens you would use. The frame shows how much your lens takes in, with the buildings of the city model.'],
-    ['To the second', 'The sun crosses the sphere in a minute or two. Fine timing slides through half an hour in 5-second steps.'],
+    ['Fine timing', 'The sun crosses the sphere in a minute or two. Fine timing slides through half an hour in 5-second steps.'],
     ['A year of dates', 'From any spot: every pass behind the tower and down your street for twelve months, checked against the buildings.'],
     ['Clouds included', 'The 16-day forecast drifts over the city, holds back the light and says whether a sunset will catch colour.'],
     ['Go there', 'Directions on foot, the moment in your calendar with an alarm, a link that opens this exact view, and “Where am I?” on site.'],
@@ -205,12 +205,12 @@ const de: Copy = {
   steps: [
     { img: 'step-day', title: 'Tag wählen', text: 'Die Tagesansicht zeigt den ganzen Tag auf einer Zeitleiste: die Bahnen von Sonne und Mond, Wolken und Regen und eine Markierung für jeden Moment, in dem etwas in einer Linie steht. Jedes Motiv bekommt eine Einschätzung mit Begründung (im Planer „Go“, „Maybe“ oder „Skip“).' },
     { img: 'step-map', title: 'Karte lesen', text: 'Für jede Stunde läuft eine Linie durch den Turm. Wer irgendwo auf ihr steht, sieht Sonne oder Mond zu dieser Stunde hinter dem Turm. Leuchtende Straßen sind genau jetzt auf Sonne oder Mond ausgerichtet. Fährst du mit der Maus über eine Linie, erscheint „View from here“.' },
-    { img: 'step-eye', title: 'Hinstellen', text: 'Sieh das Motiv im Bildausschnitt deiner eigenen Kamera, stell die Zeit sekundengenau ein und lass dir alle Termine eines Jahres für deinen Standort anzeigen.' },
+    { img: 'step-eye', title: 'Hinstellen', text: 'Sieh das Motiv im Bildausschnitt deiner eigenen Kamera, stell die Zeit in feinen Schritten ein und lass dir alle Termine eines Jahres für deinen Standort anzeigen.' },
   ],
   featuresTitle: 'Für den Einsatz vor Ort',
   features: [
     ['Der Bildausschnitt deiner Kamera', 'Vollformat, APS-C, MFT, Mittelformat, Smartphone oder Drohne, jeweils mit dem Objektiv deiner Wahl. Im Sucher siehst du, wie viel dein Objektiv erfasst. Die Gebäude stammen aus dem 3D-Stadtmodell.'],
-    ['Auf die Sekunde', 'Die Sonne wandert in ein bis zwei Minuten über die Kugel. Mit der Feinsteuerung fährst du eine halbe Stunde in 5-Sekunden-Schritten durch.'],
+    ['Feinsteuerung', 'Die Sonne wandert in ein bis zwei Minuten über die Kugel. Mit der Feinsteuerung fährst du eine halbe Stunde in 5-Sekunden-Schritten durch.'],
     ['Termine für ein Jahr', 'Für jeden Standort alle Durchgänge hinter dem Turm und in deiner Straßenflucht über zwölf Monate, jeweils mit den Gebäuden abgeglichen.'],
     ['Wolken inklusive', 'Die Wolken der 16-Tage-Vorhersage ziehen über die Stadt, dämpfen das Licht und zeigen, ob ein Sonnenuntergang Farbe bekommt.'],
     ['Hinkommen', 'Wegbeschreibung zu Fuß, Kalendereintrag mit Erinnerung, ein Link zu genau dieser Ansicht und vor Ort „Where am I?“.'],
