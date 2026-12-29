@@ -1,6 +1,6 @@
 /** Standing in the street: arriving, which way to face, the lens and camera controls. */
 import * as THREE from 'three';
-import { attachLook, camera as cameraFormat, compassName, EYE_HEIGHT, FIXED_FORMATS, FORMATS, fovForLens, frameSize, latLonFromScene, lensRange, lookDirection, SENSOR_FORMATS, setFormat, setLens, snapSliderFocal } from './eye.js';
+import { attachLook, commonFocals, camera as cameraFormat, compassName, EYE_HEIGHT, FIXED_FORMATS, FORMATS, fovForLens, frameSize, latLonFromScene, lensRange, lookDirection, SENSOR_FORMATS, setFormat, setLens, snapSliderFocal } from './eye.js';
 import { renderHorizon, setPickHandler } from './horizon.js';
 import { orbitTo } from './camera.js';
 import { instant } from './clock.js';
@@ -180,6 +180,38 @@ for (const [label, group] of [['Camera', SENSOR_FORMATS], ['Phone and drone', FI
   formatSelect.append(optgroup);
 }
 const lensChips = document.getElementById('lens-chips');
+const lensStops = document.getElementById('lens-stops');
+let stopsFor = null;
+/** Buttons for the common lenses: a phone slider is too narrow to land on 400 or 420 mm by drag. */
+function showLensStops() {
+  const format = cameraFormat.format;
+  lensStops.hidden = Boolean(format.lenses);
+  if (format.lenses) return;
+  if (stopsFor !== format.id) {
+    stopsFor = format.id;
+    lensStops.replaceChildren(
+      ...commonFocals(...lensRange()).map((mm) => {
+        const stop = document.createElement('button');
+        stop.type = 'button';
+        stop.dataset.mm = String(mm);
+        stop.textContent = String(mm);
+        stop.addEventListener('click', () => setLens(look, mm, () => {
+          updateEyeBar();
+          invalidateShadows();
+        }));
+        return stop;
+      }),
+    );
+  }
+  for (const stop of lensStops.children) {
+    const on = Math.abs(look.lens - Number(stop.dataset.mm)) < 0.5;
+    stop.setAttribute('aria-pressed', String(on));
+    // On a phone the strip scrolls: keep the chosen lens in view.
+    if (on && (stop.offsetLeft < lensStops.scrollLeft || stop.offsetLeft + stop.offsetWidth > lensStops.scrollLeft + lensStops.clientWidth)) {
+      lensStops.scrollLeft = stop.offsetLeft - (lensStops.clientWidth - stop.offsetWidth) / 2;
+    }
+  }
+}
 let chipsFor = null;
 /** A fixed-lens camera picks a lens with buttons; the others zoom with the slider. */
 function showLensControl() {
@@ -231,6 +263,7 @@ export function updateEyeBar({ syncSlider = true } = {}) {
   if (syncSlider && lensMax > lensMin) lensInput.value = String(logPosition(look.lens, lensMin, lensMax) * 1000);
   formatSelect.value = cameraFormat.format.id;
   showLensControl();
+  showLensStops();
   lensLabel.textContent = `${Math.round(look.lens)} mm`;
   lensInput.setAttribute('aria-valuetext', lensLabel.textContent);
   const heading = ((look.heading % 360) + 360) % 360;

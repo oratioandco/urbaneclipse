@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { camera, FORMATS, fovForLens, setFormat, snapSliderFocal } from '../../src/miniature/eye.js';
+import { camera, commonFocals, FORMATS, fovForLens, setFormat, snapSliderFocal } from '../../src/miniature/eye.js';
 
 const fullFrame = FORMATS.find((format) => format.id === 'ff')!;
 
@@ -86,5 +86,12 @@ describe('planner lens slider', () => {
     }
     expect(values[0]).toBe(min);
     expect(values[1000]).toBeCloseTo(max, 6);
+  });
+
+  it('offers a button for every common lens in the camera range', () => {
+    expect(commonFocals(8, 600)).toEqual([85, 90, 100, 105, 135, 200, 210, 280, 300, 400, 420, 600]);
+    expect(commonFocals(7, 400)).toEqual([85, 90, 100, 105, 135, 200, 210, 280, 300, 400]);
+    // Each button sets its exact lens, so 400 and 420 mm are one tap on a phone.
+    for (const mm of commonFocals(12, 800)) expect(snapSliderFocal(mm, 12, 800)).toBe(mm);
   });
 });

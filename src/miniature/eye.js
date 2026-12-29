@@ -84,6 +84,9 @@ export const lensRange = (format = camera.format) => (format.lenses ? [format.le
 const COMMON_FOCAL_LENGTHS = [85, 90, 100, 105, 135, 200, 210, 280, 300, 400, 420, 600];
 const SNAP_RADIUS = Math.log(1.05);
 
+/** The common lenses a camera can take, for the buttons beside the slider. */
+export const commonFocals = (min, max) => COMMON_FOCAL_LENGTHS.filter((focal) => focal >= min && focal <= max);
+
 /** Snap the logarithmic slider near common lens markings within the camera's range. */
 export function snapSliderFocal(mm, min, max) {
   let best = null;
