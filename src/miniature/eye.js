@@ -78,13 +78,28 @@ export function lensForFov(fov, format = camera.format) {
 
 export const lensRange = (format = camera.format) => (format.lenses ? [format.lenses[0], format.lenses[format.lenses.length - 1]] : [format.minFocal, format.maxFocal]);
 
-const COMMON_FOCAL_LENGTHS = [85, 100, 135, 200, 300, 400, 600];
+// Every lens a photographer is likely to own. 280 and 420 mm are a 200 and a 300 mm lens with a
+// 1.4x converter. Stops sit as close as 5 % apart (400/420, 100/105), so a stop is only pulled
+// in from its own side: the nearest stop wins, never the first one in the list.
+const COMMON_FOCAL_LENGTHS = [85, 90, 100, 105, 135, 200, 210, 280, 300, 400, 420, 600];
+const SNAP_RADIUS = Math.log(1.05);
+
+/** The common lenses a camera can take, for the buttons beside the slider. */
+export const commonFocals = (min, max) => COMMON_FOCAL_LENGTHS.filter((focal) => focal >= min && focal <= max);
 
 /** Snap the logarithmic slider near common lens markings within the camera's range. */
 export function snapSliderFocal(mm, min, max) {
-  return COMMON_FOCAL_LENGTHS.find((focal) => (
-    focal >= min && focal <= max && Math.abs(Math.log(mm / focal)) <= Math.log(1.08)
-  )) ?? mm;
+  let best = null;
+  let bestDistance = SNAP_RADIUS;
+  for (const focal of COMMON_FOCAL_LENGTHS) {
+    if (focal < min || focal > max) continue;
+    const distance = Math.abs(Math.log(mm / focal));
+    if (distance <= bestDistance) {
+      best = focal;
+      bestDistance = distance;
+    }
+  }
+  return best ?? mm;
 }
 
 /** The fixed lens nearest a focal length, judged by framing (a ratio), not by millimetres. */
